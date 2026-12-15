@@ -208,6 +208,22 @@ ul{list-style:none;margin:0;padding:0}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 
 /* formato de app */
+.tcmp{display:grid;gap:6px}
+.tcmp h3{font:700 16px Outfit,sans-serif;margin:6px 0 2px}
+.tc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;padding:8px 10px;border-radius:10px;background:light-dark(#f3f6f2,#17271e);font-size:14px}
+.tc em{grid-column:1/-1;font-style:normal;font-size:12px;color:var(--mute)}
+.tc small{color:var(--mute)}
+.tc.on{outline:2px solid var(--tom)}
+.need{color:var(--ink)!important;font-weight:600}
+.why{background:light-dark(#f3f8ee,#11231a);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45}
+.why details{margin-top:6px}
+.why summary{cursor:pointer;color:var(--tom-ink);font-weight:600;min-height:32px}
+.why p{margin:6px 0 0}
+.hint{margin:-4px 0 8px;font-size:13px;color:var(--mute)}
+.pcmp{display:grid;gap:4px;font-size:14px}
+.pcmp div{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:8px;background:var(--card)}
+.pcmp div.on{outline:2px solid var(--tom)}
+
 .login{position:fixed;inset:0;z-index:40;background:var(--deep);color:#fff;display:grid;place-items:center;padding:24px}
 .lbox{max-width:380px;display:grid;gap:14px;justify-items:center;text-align:center}
 .lbox h1{font-size:40px}
@@ -362,6 +378,12 @@ header{padding-block:12px}
     <label>Idade (anos)<input id="idade" type="number" inputmode="numeric" min="15" max="90"></label>
     <label>Peso (kg)<input id="peso" type="number" inputmode="decimal" min="35" max="250" step="0.1"></label>
     <label>Altura (cm)<input id="altura" type="number" inputmode="numeric" min="130" max="220"></label>
+    <label class="w2">Fórmula do gasto em repouso (TMB)<select id="tmbf">
+     <option value="mifflin">Mifflin-St Jeor</option>
+     <option value="harris">Harris-Benedict</option>
+     <option value="cunningham">Cunningham (usa a massa livre de gordura)</option>
+    </select></label>
+    <div class="w2 why" id="tmbwhy"></div>
     <label class="w2">Nível de atividade<select id="ativ">
      <option value="1.2">Sedentário: pouco ou nenhum exercício</option>
      <option value="1.375">Leve: exercício 1 a 3 vezes por semana</option>
@@ -381,6 +403,7 @@ header{padding-block:12px}
     <div class="meta"><b id="meta">0</b><span>kcal por dia sugeridas</span></div>
     <div class="sub" id="rsub"></div>
     <div class="acts"><button class="btn" id="usar">Usar esta meta na minha dieta</button></div>
+    <div class="tcmp" id="tcmp"></div>
    </div>
   </div>
  </div>
@@ -399,9 +422,11 @@ header{padding-block:12px}
      <label>Data<input id="md" type="date"></label>
      <label>Peso (kg)<input id="mp" type="number" inputmode="decimal" min="30" max="300" step="0.1"></label>
      <label>Altura (cm)<input id="mh" type="number" inputmode="numeric" min="120" max="230"></label>
-     <label>Protocolo das dobras<select id="mprot"><option value="7">7 dobras (Jackson & Pollock)</option><option value="3">3 dobras (Jackson & Pollock)</option></select></label>
+     <label>Protocolo das dobras<select id="mprot"><option value="7">Jackson & Pollock 7 dobras</option><option value="3">Jackson & Pollock 3 dobras</option><option value="petroski">Petroski (4 dobras)</option><option value="guedes">Guedes (3 dobras)</option><option value="durnin">Durnin & Womersley (4 dobras)</option><option value="faulkner">Faulkner (4 dobras)</option></select></label>
     </div>
     <h3>Dobras cutâneas (mm)</h3>
+    <div class="why" id="protwhy"></div>
+    <p class="hint">As marcadas com * são usadas pelo protocolo escolhido. Preencha as outras para comparar protocolos.</p>
     <div class="cf" id="mdob"></div>
     <h3>Circunferências (cm)</h3>
     <div class="cf" id="mcir"></div>
@@ -659,16 +684,23 @@ $('copy').addEventListener('click',async()=>{
 const P0={s:'f',a:30,p:70,h:165,f:'1.375',o:'-0.2'};
 if(!S.prof)S.prof={...P0};
 const OBJ={'-0.2':'emagrecer','-0.1':'emagrecer devagar','0':'manter o peso','0.1':'ganhar massa muscular'};
-function prof(){const P=S.prof;
- const tmb=10*P.p+6.25*P.h-5*P.a+(P.s==='m'?5:-161);
+const TMBN={mifflin:'Mifflin-St Jeor',harris:'Harris-Benedict',cunningham:'Cunningham'};
+function lastMLG(){const ms=(S.medidas||[]).slice().sort((a,b)=>b.d.localeCompare(a.d));for(const m of ms){const c=bodyComp(m);if(c)return{mlg:c.mlg,d:m.d}}return null}
+function tmbAll(){const P=S.prof,m=P.s==='m',L=lastMLG();return{
+ mifflin:10*P.p+6.25*P.h-5*P.a+(m?5:-161),
+ harris:m?66.47+13.75*P.p+5.003*P.h-6.755*P.a:655.1+9.563*P.p+1.85*P.h-4.676*P.a,
+ cunningham:L?500+22*L.mlg:null}}
+function prof(){const P=S.prof,T=tmbAll();
+ const fm=T[P.fm]!=null?P.fm:'mifflin';
+ const tmb=T[fm];
  const get=tmb*(+P.f);
  let meta=Math.round(get*(1+(+P.o))/50)*50;const piso=Math.max(Math.round(tmb/50)*50,P.s==='m'?1500:1200);
  const lim=meta<piso;if(lim)meta=piso;
- return{tmb,get,meta,lim};}
+ return{tmb,get,meta,lim,fm,T};}
 function renderCalc(){
  const P=S.prof;
  document.querySelectorAll('#sexo button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===P.s));
- $('idade').value=P.a;$('peso').value=P.p;$('altura').value=P.h;$('ativ').value=P.f;$('obj').value=P.o;
+ $('idade').value=P.a;$('peso').value=P.p;$('altura').value=P.h;$('ativ').value=P.f;$('obj').value=P.o;$('tmbf').value=P.fm||'mifflin';
  const ok=P.a>=15&&P.a<=90&&P.p>=35&&P.p<=250&&P.h>=130&&P.h<=220;
  if(!ok){$('steps').innerHTML='';$('meta').textContent='–';$('rsub').textContent='Confira os dados: idade de 15 a 90 anos, peso de 35 a 250 kg e altura de 130 a 220 cm.';$('usar').disabled=true;return}
  $('usar').disabled=false;
@@ -678,11 +710,13 @@ function renderCalc(){
  $('meta').textContent=r.meta.toLocaleString('pt-BR');
  const imc=P.p/((P.h/100)**2);
  const prot=+P.o===0?[1.2,1.6]:[1.6,2.2];
- $('rsub').textContent=`IMC ${imc.toFixed(1).replace('.',',')}. Proteína sugerida: ${Math.round(P.p*prot[0])} a ${Math.round(P.p*prot[1])} g por dia.`+(r.lim?' A meta foi ajustada para não ficar abaixo do mínimo seguro.':'')+' Cálculo pela fórmula de Mifflin-St Jeor; é uma estimativa.';
+ $('rsub').textContent=`IMC ${imc.toFixed(1).replace('.',',')}. Proteína sugerida: ${Math.round(P.p*prot[0])} a ${Math.round(P.p*prot[1])} g por dia.`+(r.lim?' A meta foi ajustada para não ficar abaixo do mínimo seguro.':'')+(P.fm==='cunningham'&&r.fm!=='cunningham'?' Cunningham precisa de uma medição com dobras salva em Medidas; usei Mifflin-St Jeor.':'')+' Gasto total = TMB × fator de atividade ('+String(P.f).replace('.',',')+'). É uma estimativa.';
+ const L=lastMLG();
+ $('tcmp').innerHTML='<h3>Comparação das fórmulas</h3>'+Object.entries(TMBN).map(([k,n])=>{const v=r.T[k];return `<div class="tc${k===r.fm?' on':''}"><span>${n}${k==='cunningham'&&L?' <small>(massa livre '+fx(L.mlg)+' kg)</small>':''}</span><b>${v!=null?Math.round(v).toLocaleString('pt-BR')+' kcal':'precisa de medição'}</b><em>${v!=null?Math.round(v*(+P.f)).toLocaleString('pt-BR')+' com atividade':''}</em></div>`}).join('');
 }
 $('sexo').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.prof.s=b.dataset.v;save();renderCalc()}});
 [['idade','a'],['peso','p'],['altura','h']].forEach(([id,k])=>$(id).addEventListener('input',e=>{S.prof[k]=+String(e.target.value).replace(',','.');save();renderCalc()}));
-[['ativ','f'],['obj','o']].forEach(([id,k])=>$(id).addEventListener('change',e=>{S.prof[k]=e.target.value;save();renderCalc()}));
+[['ativ','f'],['obj','o'],['tmbf','fm']].forEach(([id,k])=>$(id).addEventListener('change',e=>{S.prof[k]=e.target.value;save();renderCalc()}));
 $('usar').addEventListener('click',()=>{const m=prof().meta;change(()=>S.kcal=m);toast('Meta de '+m.toLocaleString('pt-BR')+' kcal aplicada na dieta');location.hash='dieta'});
 let nfMeal=0,nfBack=null;
 function openNew(i,name){nfMeal=i;nfBack=document.activeElement;['nn','nk','np','nc','ng','nu','nug'].forEach(id=>$(id).value='');$('nn').value=name;$('nu').value='porção';$('nerr').textContent='';$('ov').hidden=false;$(name?'nk':'nn').focus()}
@@ -699,12 +733,26 @@ $('nf').addEventListener('submit',e=>{e.preventDefault();
  const i=nfMeal;change(()=>{S.custom.push(c);addF(c);S.meals[i].foods.push([c.n,1])});
  $('ov').hidden=true;toast(c.n+' cadastrado');
 });
-const DOB=[['tr','Tricipital'],['ab','Abdominal'],['se','Subescapular'],['ax','Axilar média'],['cx','Coxa'],['pe','Torácica'],['si','Suprailíaca']];
+const DOB=[['tr','Tricipital'],['bi','Bicipital'],['ab','Abdominal'],['se','Subescapular'],['ax','Axilar média'],['cx','Coxa'],['pe','Torácica'],['si','Suprailíaca'],['pm','Panturrilha medial']];
 const CIR=[['cint','Cintura'],['quad','Quadril'],['braco','Braço relaxado'],['bracoc','Braço contraído'],['coxa','Coxa medial'],['pant','Panturrilha'],['abd','Abdômen'],['torax','Tórax']];
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 if(!Array.isArray(S.medidas))S.medidas=[];
 let M={d:today(),p:S.prof.p,h:S.prof.h,prot:'7',dob:{},cir:{}};
-const keysFor=(prot,sx)=>prot==='7'?DOB.map(x=>x[0]):(sx==='m'?['pe','ab','cx']:['tr','si','cx']);
+const PROTS={'7':'Jackson & Pollock 7 dobras','3':'Jackson & Pollock 3 dobras',petroski:'Petroski',guedes:'Guedes',durnin:'Durnin & Womersley',faulkner:'Faulkner'};
+const keysFor=(prot,sx)=>({'7':['tr','ab','se','ax','cx','pe','si'],'3':sx==='m'?['pe','ab','cx']:['tr','si','cx'],petroski:sx==='m'?['se','tr','si','pm']:['ax','si','cx','pm'],guedes:sx==='m'?['tr','si','ab']:['cx','si','se'],durnin:['bi','tr','se','si'],faulkner:['tr','se','si','ab']})[prot]||[];
+const DW={m:[[19,1.1620,0.0630],[29,1.1631,0.0632],[39,1.1422,0.0544],[49,1.1620,0.0700],[200,1.1715,0.0779]],f:[[19,1.1549,0.0678],[29,1.1599,0.0717],[39,1.1423,0.0632],[49,1.1333,0.0612],[200,1.1339,0.0645]]};
+function densBF(prot,dob,sx,a,p,h){
+ const k=keysFor(prot,sx);if(!k.length||!k.every(x=>dob[x]>0))return null;
+ const X=k.reduce((s,x)=>s+dob[x],0),man=sx==='m',lg=Math.log10(X);let D,bf;
+ if(prot==='7')D=man?1.112-0.00043499*X+0.00000055*X*X-0.00028826*a:1.097-0.00046971*X+0.00000056*X*X-0.00012828*a;
+ else if(prot==='3')D=man?1.10938-0.0008267*X+0.0000016*X*X-0.0002574*a:1.0994921-0.0009929*X+0.0000023*X*X-0.0001392*a;
+ else if(prot==='petroski')D=man?1.10726863-0.00081201*X+0.00000212*X*X-0.00041761*a:1.02902361-0.00067159*X+0.00000242*X*X-0.00026073*a-0.00056009*p+0.00054649*h;
+ else if(prot==='guedes')D=man?1.17136-0.06706*lg:1.1665-0.07063*lg;
+ else if(prot==='durnin'){const r=DW[man?'m':'f'].find(x=>a<=x[0]);D=r[1]-r[2]*lg}
+ else if(prot==='faulkner'){bf=X*0.153+5.783;D=495/(bf+450)}
+ if(bf==null)bf=495/D-450;
+ return{X,D,bf:Math.max(2,Math.min(60,bf))};
+}
 const useD=()=>keysFor(M.prot,S.prof.s);
 const band=(v,cuts,labels)=>{for(let i=0;i<cuts.length;i++)if(v<cuts[i])return labels[i];return labels[labels.length-1]};
 const RCQT={m:[[29,.83,.89,.95],[39,.84,.92,.97],[49,.88,.96,1.01],[59,.90,.97,1.03],[200,.91,.99,1.04]],f:[[29,.71,.78,.83],[39,.72,.79,.85],[49,.73,.80,.88],[59,.74,.82,.89],[200,.76,.84,.91]]};
@@ -715,13 +763,9 @@ function analyze(m){
  if(m.p>0&&h>0){o.imc=m.p/((h/100)**2);o.imcC=band(o.imc,[18.5,25,30,35,40],['Baixo peso','Eutrofia','Sobrepeso','Obesid. 1','Obesid. 2','Obesid. 3'])}
  if(m.cir.cint>0&&m.cir.quad>0){o.rcq=m.cir.cint/m.cir.quad;const r=RCQT[sx].find(x=>a<=x[0]);o.rcqC=band(+o.rcq.toFixed(2),[r[1],r[2],r[3]],['Baixo','Moderado','Alto','Muito alto'])}
  if(m.cir.braco>0&&m.dob.tr>0){o.cmb=m.cir.braco-Math.PI*m.dob.tr/10;const ref=CMB50[sx].find(x=>a<=x[0])[1],ad=o.cmb/ref*100;o.cmbC=ad>=90?'Adequado':ad>=80?'Depleção leve':ad>=70?'Depleção moderada':'Depleção grave'}
- const keys=keysFor(m.prot,sx);
- if(keys.every(k=>m.dob[k]>0)&&m.p>0){
-  const X=keys.reduce((s,k)=>s+m.dob[k],0);
-  const D=m.prot==='7'?(man?1.112-0.00043499*X+0.00000055*X*X-0.00028826*a:1.097-0.00046971*X+0.00000056*X*X-0.00012828*a)
-   :(man?1.10938-0.0008267*X+0.0000016*X*X-0.0002574*a:1.0994921-0.0009929*X+0.0000023*X*X-0.0001392*a);
-  const bf=Math.max(2,Math.min(60,495/D-450));
-  Object.assign(o,{X,D,bf,mg:m.p*bf/100,mlg:m.p*(1-bf/100),res:m.p*(man?0.241:0.209),
+ const r=m.p>0?densBF(m.prot,m.dob,sx,a,m.p,h):null;
+ if(r){const {X,D,bf}=r;
+  Object.assign(o,{protN:PROTS[m.prot]||m.prot,X,D,bf,mg:m.p*bf/100,mlg:m.p*(1-bf/100),res:m.p*(man?0.241:0.209),
    bfC:man?band(bf,[6,15.05,25],['Muito baixa','Adequada','Elevada','Muito elevada']):band(bf,[9,23.05,32],['Muito baixa','Adequada','Elevada','Muito elevada'])});
  }
  return o;
@@ -731,10 +775,10 @@ const fx=(v,n=1)=>(+v).toFixed(n).replace('.',',');
 function renderMedInputs(){
  const u=useD();
  $('md').value=M.d;$('mp').value=M.p||'';$('mh').value=M.h||'';$('mprot').value=M.prot;
- $('mdob').innerHTML=DOB.filter(x=>u.includes(x[0])).map(([k,n])=>`<label>${n}<input type="number" inputmode="decimal" min="0" max="80" step="0.5" data-dob="${k}" id="dob-${k}" value="${M.dob[k]??''}"></label>`).join('');
+ $('mdob').innerHTML=DOB.map(([k,n])=>`<label class="${u.includes(k)?'need':''}">${n}${u.includes(k)?' *':''}<input type="number" inputmode="decimal" min="0" max="80" step="0.5" data-dob="${k}" id="dob-${k}" value="${M.dob[k]??''}"></label>`).join('');
  $('mcir').innerHTML=CIR.map(([k,n])=>`<label>${n}<input type="number" inputmode="decimal" min="0" max="250" step="0.1" data-cir="${k}" id="cir-${k}" value="${M.cir[k]??''}"></label>`).join('');
 }
-const ROWS_A=[['Peso atual (kg)','p',1],['Altura atual (cm)','h',0],['Índice de Massa Corporal (kg/m²)','imc',1],['Classificação do IMC','imcC'],['Relação cintura/quadril (RCQ)','rcq',2],['Risco metabólico por RCQ','rcqC'],['Circ. muscular do braço (CMB) (cm)','cmb',1],['Classificação CMB','cmbC'],['Percentual de gordura (%)','bf',1],['Classif. do % de gordura','bfC'],['Massa de gordura (kg)','mg',1],['Massa residual (kg)','res',1],['Massa livre de gordura (kg)','mlg',1],['Somatório de dobras (mm)','X',1],['Densidade corporal (g/mL)','D',3]];
+const ROWS_A=[['Peso atual (kg)','p',1],['Altura atual (cm)','h',0],['Índice de Massa Corporal (kg/m²)','imc',1],['Classificação do IMC','imcC'],['Relação cintura/quadril (RCQ)','rcq',2],['Risco metabólico por RCQ','rcqC'],['Circ. muscular do braço (CMB) (cm)','cmb',1],['Classificação CMB','cmbC'],['Percentual de gordura (%)','bf',1],['Classif. do % de gordura','bfC'],['Massa de gordura (kg)','mg',1],['Massa residual (kg)','res',1],['Massa livre de gordura (kg)','mlg',1],['Somatório de dobras (mm)','X',1],['Densidade corporal (g/mL)','D',3],['Protocolo','protN']];
 function renderMed(){
  const o=analyze(M),man=S.prof.s==='m';
  let h='';
@@ -749,7 +793,9 @@ function renderMed(){
  }
  const ex=[o.imc!=null&&`IMC ${fx(o.imc)} (${o.imcC})`,o.rcq!=null&&`RCQ ${fx(o.rcq,2)} (risco ${o.rcqC.toLowerCase()})`,o.cmb!=null&&`CMB ${fx(o.cmb)} cm (${o.cmbC.toLowerCase()})`].filter(Boolean);
  if(ex.length)h+=`<div class="sub" style="font-size:14px;color:var(--mute)">${ex.join(' · ')}</div>`;
- h+=`<div class="sub" style="font-size:13px;color:var(--mute)">${M.prot==='7'?'Jackson & Pollock 7 dobras':'Jackson & Pollock 3 dobras ('+(man?'torácica, abdominal e coxa':'tricipital, suprailíaca e coxa')+')'} e fórmula de Siri, para ${man?'homem':'mulher'} de ${S.prof.a} anos. Massa residual de Würch; CMB comparada ao percentil 50 de Frisancho; risco por RCQ pela tabela de Bray (idade e sexo). São estimativas: a precisão depende de quem mede.</div>`;
+ const cmp=Object.keys(PROTS).map(k=>[k,M.p>0?densBF(k,M.dob,S.prof.s,S.prof.a,M.p,M.h||S.prof.h):null]).filter(x=>x[1]);
+ if(cmp.length>1)h+=`<div class="pcmp"><b>Comparação dos protocolos</b>${cmp.map(([k,r])=>`<div class="${k===M.prot?'on':''}"><span>${PROTS[k]}</span><span>${fx(r.bf)}% · MLG ${fx(M.p*(1-r.bf/100))} kg</span></div>`).join('')}</div>`;
+ h+=`<div class="sub" style="font-size:13px;color:var(--mute)">${PROTS[M.prot]} (${keysFor(M.prot,S.prof.s).map(k=>DOB.find(x=>x[0]===k)[1].toLowerCase()).join(', ')})${M.prot==='faulkner'?', % de gordura direto':' e fórmula de Siri'}, para ${man?'homem':'mulher'} de ${S.prof.a} anos. Massa residual de Würch; CMB comparada ao percentil 50 de Frisancho; risco por RCQ pela tabela de Bray (idade e sexo). São estimativas: a precisão depende de quem mede.</div>`;
  $('mres').innerHTML=h;
  const H=S.medidas.slice().sort((a,b)=>a.d.localeCompare(b.d)),A=H.map(analyze);
  if(!H.length){$('mhist').innerHTML='<p style="color:var(--mute);margin:0">Nenhuma medição salva ainda. Preencha os campos acima e toque em “Salvar medição”.</p>';return}
@@ -771,7 +817,7 @@ $('mprot').addEventListener('change',e=>{M.prot=e.target.value;renderMedInputs()
 $('mclear').addEventListener('click',()=>{M={d:today(),p:S.prof.p,h:S.prof.h,prot:M.prot,dob:{},cir:{}};renderMedInputs();renderMed()});
 $('msave').addEventListener('click',()=>{
  if(!(M.p>0))return toast('Informe o peso antes de salvar');
- const u=useD(),rec={d:M.d,p:M.p,h:M.h||S.prof.h,s:S.prof.s,a:S.prof.a,prot:M.prot,dob:Object.fromEntries(Object.entries(M.dob).filter(([k,v])=>v>0&&u.includes(k))),cir:Object.fromEntries(Object.entries(M.cir).filter(([k,v])=>v>0))};
+ const u=useD(),rec={d:M.d,p:M.p,h:M.h||S.prof.h,s:S.prof.s,a:S.prof.a,prot:M.prot,dob:Object.fromEntries(Object.entries(M.dob).filter(([k,v])=>v>0)),cir:Object.fromEntries(Object.entries(M.cir).filter(([k,v])=>v>0))};
  push();S.medidas=S.medidas.filter(m=>m.d!==rec.d);S.medidas.push(rec);S.prof.p=M.p;if(M.h>0)S.prof.h=M.h;save();renderCalc();renderMed();toast('Medição salva');
 });
 $('mhist').addEventListener('click',e=>{const b=e.target.closest('button[data-del]');if(!b)return;push();S.medidas=S.medidas.filter(m=>m.d!==b.dataset.del);save();renderMed();toast('Medição apagada')});
@@ -802,8 +848,21 @@ function drawCharts(){
 const chRO=new ResizeObserver(()=>drawCharts());chRO.observe($('mchart'));
 const _rm=renderMed;renderMed=function(){_rm();drawCharts()};
 const _rc=renderCalc;renderCalc=function(){_rc();if($('mres'))renderMed()};
-renderMedInputs();
-renderCalc();
+const TMBW={
+ mifflin:['Padrão recomendado','A mais indicada para adultos em geral, inclusive com sobrepeso ou obesidade. Usa peso, altura, idade e sexo, e costuma errar menos que as outras.'],
+ harris:['Clássica, para comparação','Fórmula antiga (1919), muito conhecida. Tende a dar um gasto 5% a 15% maior que o real, principalmente em quem tem obesidade. Use mais para comparar.'],
+ cunningham:['Para quem treina e tem muita massa muscular','Usa a massa livre de gordura em vez do peso, por isso é a mais precisa para praticantes de musculação e atletas. Precisa de uma avaliação de dobras salva em Medidas.']};
+const PROTW={
+ '7':['Mais completo','Adultos de 18 a 61 anos, sedentários ou atletas. Usa 7 dobras, por isso é o mais preciso quando o avaliador tem prática.'],
+ '3':['Rápido','Versão curta do de 7 dobras. Bom para acompanhar a evolução com frequência e para triagem.'],
+ petroski:['Feito com brasileiros','Criado com adultos brasileiros (homens de 18 a 66 anos, mulheres de 18 a 51). Indicado para a maioria dos clientes do Brasil.'],
+ guedes:['Jovens adultos brasileiros','Criado com universitários brasileiros de 18 a 30 anos. Bom para jovens ativos.'],
+ durnin:['Várias idades e mais gordura','Vale de 17 a 72 anos, com ajuste por faixa de idade, e funciona bem em pessoas com mais gordura e de meia-idade. Usa a dobra do bíceps.'],
+ faulkner:['Atletas','Fórmula simples criada com nadadores. Em pessoas não atletas tende a mostrar menos gordura do que o real.']};
+const whyBox=(id,W,k)=>{const w=W[k];$(id).innerHTML=w?`<b>${w[0]}.</b> ${w[1]}<details><summary>Quando usar cada fórmula</summary>${Object.entries(W).map(([kk,v])=>`<p><b>${(kk in TMBN?TMBN[kk]:PROTS[kk])}:</b> ${v[0].toLowerCase()}. ${v[1]}</p>`).join('')}</details>`:''};
+const _rc2=renderCalc;renderCalc=function(){_rc2();whyBox('tmbwhy',TMBW,S.prof.fm||'mifflin')};
+const _rmi=renderMedInputs;renderMedInputs=function(){_rmi();whyBox('protwhy',PROTW,M.prot)};
+renderMedInputs();renderCalc();
 render();
 const ART={
 dieta:'<svg viewBox="0 0 300 140" preserveAspectRatio="xMidYMid slice"><rect width="300" height="140" fill="#e6f3d0"/><ellipse cx="150" cy="122" rx="92" ry="12" fill="#00000014"/><circle cx="150" cy="72" r="58" fill="#fff"/><circle cx="150" cy="72" r="44" fill="#f4f7f2"/><path d="M112 70a26 22 0 0 1 40-14l-4 32z" fill="#fff8e6" stroke="#ecdcb4"/><ellipse cx="170" cy="62" rx="20" ry="13" fill="#7a4a2a"/><path d="M128 92c10 6 34 8 46 0-4-10-40-10-46 0z" fill="#e9b04a"/><circle cx="182" cy="86" r="7" fill="#ff5a36"/><path d="M118 52c6-8 16-8 20-2" stroke="#3a8a46" stroke-width="5" stroke-linecap="round" fill="none"/><rect x="54" y="22" width="6" height="90" rx="3" fill="#12422f"/><rect x="240" y="22" width="6" height="90" rx="3" fill="#12422f"/></svg>',
