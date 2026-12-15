@@ -87,10 +87,11 @@ label.f{display:grid;gap:6px;font-size:14px;color:#cfe3d7}
 .big b{font:700 clamp(40px,6vw,60px)/1 Outfit,sans-serif}
 .big span{color:var(--mute)}
 .macro{display:grid;gap:8px}
-.mrow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.5em;align-items:center;gap:10px;font-size:14px}
+.mrow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.5em;align-items:center;gap:10px;font-size:14px}
 .bar{height:12px;border-radius:6px;background:light-dark(#edf1ee,#24372c);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:6px}
-.mrow em{font-style:normal;text-align:end;font-weight:600}
+.mrow em{font-style:normal;text-align:end;font-weight:600;line-height:1.2}
+.mrow em small{display:block;font-weight:500;color:var(--mute);font-size:12px}
 .meals-bar{display:flex;height:34px;border-radius:10px;overflow:hidden;gap:2px}
 .meals-bar div{display:grid;place-items:center;font-size:12px;font-weight:600;color:#fff;background:var(--deep);white-space:nowrap;overflow:hidden}
 .meals-bar div:nth-child(2n){background:#2f7556}
@@ -208,6 +209,23 @@ ul{list-style:none;margin:0;padding:0}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 
 /* formato de app */
+.dtop{display:grid;gap:12px;margin-bottom:18px}
+.agua,.lemb{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;display:grid;gap:10px}
+.agua h2,.lemb h2{font:700 19px Outfit,sans-serif;margin:0}
+.agh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;color:var(--mute)}
+.agbar{height:14px;border-radius:7px;background:light-dark(#e3eef8,#1a2a38);overflow:hidden}
+.agbar i{display:block;height:100%;background:#3d8bfd;border-radius:7px;width:0}
+.agrow{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--mute)}
+.agrow b{font:700 24px Outfit,sans-serif;color:#2f6fd6}
+.sw2{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;min-height:40px}
+.sw2 input{width:22px;height:22px;accent-color:var(--deep)}
+.f2{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.f2 select,.f2 input{height:42px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 8px;font-size:16px;width:100%}
+.row2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rbanner{position:fixed;top:12px;left:50%;transform:translateX(-50%);width:min(92%,480px);z-index:50;background:var(--deep);color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 10px 30px #0004;display:grid;gap:4px}
+.rbanner b{font:700 17px Outfit,sans-serif}
+.rbanner button{justify-self:end;min-height:36px;border:0;border-radius:10px;padding:0 12px;background:var(--lime);color:var(--deep);font-weight:600}
+
 .tcmp{display:grid;gap:6px}
 .tcmp h3{font:700 16px Outfit,sans-serif;margin:6px 0 2px}
 .tc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;padding:8px 10px;border-radius:10px;background:light-dark(#f3f6f2,#17271e);font-size:14px}
@@ -409,6 +427,23 @@ header{padding-block:12px}
  </div>
 </section>
 <main class="wrap" data-view="dieta">
+ <div class="dtop">
+  <section class="agua" aria-labelledby="agt">
+   <div class="agh"><h2 id="agt">Água do dia</h2><span id="agmeta"></span></div>
+   <div class="agbar"><i id="agfill"></i></div>
+   <div class="agrow"><b id="agnow">0 ml</b><span id="agleft"></span></div>
+   <div class="acts"><button class="btn" id="agplus" type="button">+ 1 copo (250 ml)</button><button class="btn ghost" id="agminus" type="button" aria-label="Tirar um copo">−</button></div>
+  </section>
+  <section class="lemb" aria-labelledby="lmt">
+   <h2 id="lmt">Lembretes</h2>
+   <label class="sw2"><input type="checkbox" id="lref"> Lembrar das refeições</label>
+   <label class="f2">Avisar<select id="lant"><option value="0">na hora</option><option value="10">10 min antes</option><option value="15">15 min antes</option><option value="30">30 min antes</option></select></label>
+   <label class="sw2"><input type="checkbox" id="lagua"> Lembrar de beber água</label>
+   <div class="row2"><label class="f2">A cada<select id="lint"><option value="60">1 hora</option><option value="90">1 h 30</option><option value="120">2 horas</option><option value="180">3 horas</option></select></label><label class="f2">Das<input type="time" id="lini"></label><label class="f2">Até<input type="time" id="lfim"></label></div>
+   <button class="btn ghost" id="lperm" type="button">Permitir notificações no celular</button>
+   <p class="hint" id="lnote">Os lembretes aparecem enquanto o NutriGrama estiver aberto. Permita as notificações para receber o aviso mesmo em outra aba.</p>
+  </section>
+ </div>
  <div class="grid" id="meals"></div>
  <p class="note">Valores por 100 g da Tabela Brasileira de Composição de Alimentos (TACO, 4ª ed., NEPA/UNICAMP). Alimentos marcados com * não estão na TACO e usam valores médios de rótulo. Verduras e legumes marcados como “livre” têm quantidade fixa e o restante da refeição se ajusta. A dieta de exemplo já vem preenchida para teste. Esta ferramenta é educativa e não substitui avaliação individual.</p>
 </main>
@@ -456,6 +491,7 @@ header{padding-block:12px}
  <div class="acts"><button class="btn" type="submit">Salvar e adicionar</button><button class="btn ghost" type="button" id="ncan">Cancelar</button></div>
 </form></div>
 <div class="toast" id="toast" role="status"></div>
+<div class="rbanner" id="rban" role="alert" hidden><b id="rbt"></b><span id="rbb"></span><button type="button" id="rbok">Ok</button></div>
 <nav class="tabs" aria-label="Menu principal"><a href="#inicio"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Início</a><a href="#dieta"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>Dieta</a><a href="#calorias"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3 4 6 6 6 10a6 6 0 0 1-12 0c0-3 2-4 3-7 1 2 2 3 3 3z"/></svg>Calorias</a><a href="#medidas"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Medidas</a><a href="#receitas"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v3a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6zM8 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4"/></svg>Receitas</a><a href="#admin" id="tab-admin" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Admin</a></nav>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -611,8 +647,8 @@ function render(){
  $('totsub').textContent='kcal de '+S.kcal.toLocaleString('pt-BR')+' planejadas';
  const ek=T.p*4+T.c*4+T.g*9||1;
  $('macros').innerHTML=[['Proteínas',T.p,T.p*4,'var(--p)'],['Carboidratos',T.c,T.c*4,'var(--c)'],['Gorduras',T.g,T.g*9,'var(--g)']].map(([n,g,k,col])=>
-  `<div class="mrow"><span>${n}</span><div class="bar"><i style="width:${(k/ek*100).toFixed(1)}%;background:${col}"></i></div><em>${Math.round(g)} g</em></div>`).join('')+
-  `<div style="font-size:13px;color:var(--mute)">${Math.round(T.p*4/ek*100)}% proteína · ${Math.round(T.c*4/ek*100)}% carboidrato · ${Math.round(T.g*9/ek*100)}% gordura</div>`;
+  `<div class="mrow"><span>${n}</span><div class="bar"><i style="width:${(k/ek*100).toFixed(1)}%;background:${col}"></i></div><em>${Math.round(g)} g<small>${S.prof.p>0?fx(g/S.prof.p,1)+' g/kg':''}</small></em></div>`).join('')+
+  `<div style="font-size:13px;color:var(--mute)">${Math.round(T.p*4/ek*100)}% proteína · ${Math.round(T.c*4/ek*100)}% carboidrato · ${Math.round(T.g*9/ek*100)}% gordura. Por kg de peso (${fx(S.prof.p,1)} kg): ${fx(T.p/S.prof.p,1)} g de proteína, ${fx(T.c/S.prof.p,1)} g de carboidrato e ${fx(T.g/S.prof.p,1)} g de gordura. Referência para quem treina: proteína 1,6 a 2,2 g/kg e gordura 0,8 a 1 g/kg.</div>`;
  $('mbar').innerHTML=R.map((r,i)=>`<div style="flex:${Math.max(r.pct,1)}" title="${esc(S.meals[i].n)}">${Math.round(r.pct)}%</div>`).join('');
  $('meals').innerHTML=R.map((r,i)=>{const m=S.meals[i];
   let warn='';
@@ -862,6 +898,42 @@ const PROTW={
 const whyBox=(id,W,k)=>{const w=W[k];$(id).innerHTML=w?`<b>${w[0]}.</b> ${w[1]}<details><summary>Quando usar cada fórmula</summary>${Object.entries(W).map(([kk,v])=>`<p><b>${(kk in TMBN?TMBN[kk]:PROTS[kk])}:</b> ${v[0].toLowerCase()}. ${v[1]}</p>`).join('')}</details>`:''};
 const _rc2=renderCalc;renderCalc=function(){_rc2();whyBox('tmbwhy',TMBW,S.prof.fm||'mifflin')};
 const _rmi=renderMedInputs;renderMedInputs=function(){_rmi();whyBox('protwhy',PROTW,M.prot)};
+// ---- Água e lembretes ----
+const L0={ref:true,ant:'10',agua:true,int:'120',ini:'07:00',fim:'22:00'};
+const aguaMeta=()=>Math.round((S.prof.p>0?S.prof.p:70)*35/50)*50;
+function aguaHoje(){const t=today();if(!S.agua||S.agua.d!==t)S.agua={d:t,ml:0};return S.agua}
+function renderAgua(){
+ const a=aguaHoje(),m=aguaMeta(),pct=Math.min(100,a.ml/m*100);
+ $('agmeta').textContent='Meta: '+(m/1000).toFixed(2).replace('.',',')+' L ('+Math.ceil(m/250)+' copos) · 35 ml por kg';
+ $('agfill').style.width=pct.toFixed(1)+'%';$('agnow').textContent=a.ml.toLocaleString('pt-BR')+' ml';
+ $('agleft').textContent=a.ml>=m?'Meta batida!':'Faltam '+(m-a.ml).toLocaleString('pt-BR')+' ml';
+ const Lm=S.lemb||(S.lemb={...L0});$('lref').checked=!!Lm.ref;$('lant').value=Lm.ant;$('lagua').checked=!!Lm.agua;$('lint').value=Lm.int;$('lini').value=Lm.ini;$('lfim').value=Lm.fim;
+ const perm=typeof Notification!=='undefined'?Notification.permission:'indisponivel';
+ $('lperm').hidden=perm==='granted'||perm==='indisponivel';
+}
+$('agplus').addEventListener('click',()=>{aguaHoje().ml+=250;save();renderAgua();if(S.agua.ml>=aguaMeta()&&S.agua.ml-250<aguaMeta())toast('Meta de água batida!')});
+$('agminus').addEventListener('click',()=>{const a=aguaHoje();a.ml=Math.max(0,a.ml-250);save();renderAgua()});
+[['lref','ref','checked'],['lagua','agua','checked'],['lant','ant','value'],['lint','int','value'],['lini','ini','value'],['lfim','fim','value']].forEach(([id,k,pr])=>$(id).addEventListener('change',e=>{const Lm=S.lemb||(S.lemb={...L0});Lm[k]=e.target[pr];save()}));
+$('lperm').addEventListener('click',async()=>{try{const r=await Notification.requestPermission();toast(r==='granted'?'Notificações ativadas':'As notificações não foram permitidas')}catch(e){toast('Este navegador não permite notificações aqui')}renderAgua()});
+$('rbok').addEventListener('click',()=>{$('rban').hidden=true});
+const FIRED=new Set();
+const toMin=t=>{const [h,m]=String(t||'0:0').split(':').map(Number);return h*60+m};
+function lembrar(title,body){
+ $('rbt').textContent=title;$('rbb').textContent=body;$('rban').hidden=false;
+ try{if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}
+ try{if(typeof Notification!=='undefined'&&Notification.permission==='granted')new Notification(title,{body,tag:title})}catch(e){}
+}
+function tick(){
+ const Lm=S.lemb||L0,now=new Date(),nm=now.getHours()*60+now.getMinutes(),day=today();
+ if(Lm.ref){const R=calc();S.meals.forEach((m,i)=>{const at=toMin(m.t)-(+Lm.ant||0),key=day+'r'+i+m.t;
+  if(nm>=at&&nm<at+2&&!FIRED.has(key)){FIRED.add(key);const it=R[i].rows.slice(0,3).map(x=>x.f.n+' '+x.g+' g').join(', ');lembrar((+Lm.ant?'Em '+Lm.ant+' min: ':'Agora: ')+m.n+' ('+m.t+')',(it||'Confira sua refeição')+' · '+Math.round(R[i].kc)+' kcal')}})}
+ if(Lm.agua){const ini=toMin(Lm.ini),fim=toMin(Lm.fim),iv=+Lm.int||120;
+  if(nm>ini&&nm<=fim&&(nm-ini)%iv===0){const key=day+'a'+nm;if(!FIRED.has(key)){FIRED.add(key);const a=aguaHoje(),m=aguaMeta();if(a.ml<m)lembrar('Hora de beber água','Já foram '+a.ml.toLocaleString('pt-BR')+' ml de '+m.toLocaleString('pt-BR')+' ml hoje. Beba um copo de 250 ml.')}}}
+}
+setInterval(tick,30000);setTimeout(tick,2000);
+const _rcA=renderCalc;renderCalc=function(){_rcA();if($('agmeta'))renderAgua()};
+renderAgua();
+
 renderMedInputs();renderCalc();
 render();
 const ART={
@@ -875,7 +947,7 @@ function renderHome(){
  const last=S.medidas.slice().sort((a,b)=>b.d.localeCompare(a.d))[0],lc=last&&bodyComp(last);
  const now=new Date(),hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
  const nx=S.meals.slice().sort((a,b)=>a.t.localeCompare(b.t)).find(m=>m.t>=hm)||S.meals[0];
- $('hsum').innerHTML=[[S.kcal.toLocaleString('pt-BR'),'kcal de meta'],[String(S.meals.length),'refeições'],[lc?fx(lc.bf)+'%':'–','de gordura']].map(([b,t])=>`<div><b>${b}</b><span>${t}</span></div>`).join('');
+ $('hsum').innerHTML=[[S.kcal.toLocaleString('pt-BR'),'kcal de meta'],[(aguaHoje().ml/1000).toFixed(1).replace('.',',')+'/'+(aguaMeta()/1000).toFixed(1).replace('.',',')+' L','de água'],[lc?fx(lc.bf)+'%':'–','de gordura']].map(([b,t])=>`<div><b>${b}</b><span>${t}</span></div>`).join('');
  const ni=S.meals.indexOf(nx),nr=ni>=0?R[ni]:null;
  $('hnext').innerHTML=nr?`<div class="nt"><span>Próxima refeição · ${esc(nx.t)}</span><span style="color:var(--mute)">${Math.round(nr.kc)} kcal</span></div><h2>${esc(nx.n)}</h2><ul>${nr.rows.slice(0,4).map(x=>`<li>${esc(x.f.n)}<span>${measure(x.f,x.g)} ou ${x.g} g</span></li>`).join('')||'<li>Nenhum alimento ainda</li>'}</ul><a href="#dieta">Ver dieta do dia</a>`:'<h2>Monte sua dieta</h2><a href="#dieta">Começar</a>';
  const T2=[
