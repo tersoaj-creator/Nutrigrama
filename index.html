@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NutriGrama</title>
+<meta name="claude:search" content="NutriGrama é um app de dieta em português, com menu de abas embaixo como num celular: Início, Dieta, Calorias, Medidas e Receitas. A pessoa informa as calorias e os alimentos de cada refeição, e o app calcula gramas e medidas caseiras pela tabela TACO, com trocas equivalentes; também estima as calorias do dia e o percentual de gordura por dobras cutâneas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f8f4,#0d1712);--card:light-dark(#ffffff,#15231b);--ink:light-dark(#13201a,#e9f1ec);--mute:light-dark(#5b6b62,#9bb0a4);
+--line:light-dark(#e3e9e4,#24372c);--deep:#12422f;--deep2:#0c3022;--tom:#ff5a36;--tom-ink:light-dark(#c8381a,#ff8a6e);--lime:#d9f0a3;
+--p:#3d8bfd;--c:#f2b134;--g:#e2546b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--tom);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+header{background:var(--deep);color:#fff;padding-block:16px 0;position:sticky;top:0;z-index:10}
+.dh{background:var(--deep);color:#fff;padding-block:8px 28px}
+.tabs{display:flex;gap:4px;margin-top:10px;scrollbar-width:none}
+.tabs a{flex:none;color:#cfe3d7;text-decoration:none;padding:10px 14px;min-height:44px;border-bottom:3px solid transparent;font-weight:500}
+.tabs a[aria-current=page]{color:#fff;border-color:var(--tom)}
+[hidden]{display:none!important}
+.home{padding-bottom:48px}
+.hb1{background:var(--deep);color:#fff;padding-block:20px 72px}
+.hb1 h1{font-size:clamp(30px,4.5vw,46px)}
+.hs{display:flex;gap:28px;flex-wrap:wrap;margin-top:16px}
+.hs div{display:grid}
+.hs b{font:700 clamp(28px,4vw,40px)/1.1 Outfit,sans-serif;color:var(--lime)}
+.hs span{font-size:14px;color:#cfe3d7}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px;margin-top:-48px}
+.tile{display:grid;grid-template-rows:140px auto;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;text-decoration:none;color:inherit;box-shadow:0 8px 24px #0001;transition:transform .15s}
+.tile:hover{transform:translateY(-3px)}
+@media(prefers-reduced-motion:reduce){.tile{transition:none}.tile:hover{transform:none}}
+.tile svg{width:100%;height:100%;display:block}
+.tile div{padding:14px 16px 16px;display:grid;gap:4px}
+.tile h2{font-size:22px}
+.tile p{margin:0;font-size:15px;color:var(--mute)}
+.tile small{font-size:14px;font-weight:600;color:var(--tom-ink)}
+.soon{padding-block:32px 56px}
+.soon h2{font-size:clamp(26px,3.5vw,36px);margin-bottom:8px}
+.soon p{max-width:70ch;color:var(--mute)}
+.rform{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:20px 0;display:grid;gap:12px;max-width:760px}
+.rform h3{font:700 20px Outfit,sans-serif;margin:0}
+.rform textarea{border-radius:12px;border:1px solid var(--line);background:var(--card);padding:10px 12px;font:16px/1.5 Inter,sans-serif;width:100%;resize:vertical}
+.rform input[type=file]{height:auto;padding:10px}
+.rform .err{color:var(--tom-ink);font-size:14px;min-height:1em}
+.rlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px;margin-top:20px}
+.rc{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.rc video{width:100%;aspect-ratio:9/12;object-fit:cover;background:#000;display:block}
+.rc .lk{display:grid;place-items:center;gap:6px;aspect-ratio:16/10;background:var(--deep);color:#fff;text-decoration:none;font-weight:600;text-align:center;padding:16px}
+.rc .lk svg{width:56px;height:56px}
+.rc .bd{padding:14px 16px 16px;display:grid;gap:6px}
+.rc h3{font:700 19px Outfit,sans-serif;margin:0}
+.rc .kc2{color:var(--tom-ink);font-weight:600;font-size:14px}
+.rc pre{white-space:pre-wrap;font:15px/1.5 Inter,sans-serif;margin:0;color:var(--ink)}
+.rc details summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px}
+.rc .del{justify-self:start;border:0;background:transparent;color:var(--mute);font-size:14px;min-height:36px;padding:0}
+.rmsg{color:var(--mute);margin:0}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px;margin-top:20px}
+.months div{aspect-ratio:3/4;border:2px dashed var(--line);border-radius:14px;display:grid;place-items:center;text-align:center;color:var(--mute);font-weight:600;padding:8px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font:700 22px Outfit,sans-serif}
+.logo svg{flex:none}
+.tag{font-size:13px;color:var(--lime);opacity:.9}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;margin-top:22px;align-items:stretch}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.set{background:var(--deep2);border-radius:18px;padding:20px;display:grid;gap:16px}
+.set h1{font-size:clamp(30px,4.5vw,46px)}
+.set p{margin:0;color:#cfe3d7;font-size:15px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label.f{display:grid;gap:6px;font-size:14px;color:#cfe3d7}
+.f input,.f select{height:48px;border-radius:12px;border:1px solid #2c5c46;background:#0a271b;color:#fff;padding:0 14px;font-size:18px;font-weight:600;width:100%}
+.dist{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #2c5c46;background:transparent;color:#e9f6ee;font-size:14px}
+.chip[aria-pressed=true]{background:var(--lime);color:var(--deep);border-color:var(--lime);font-weight:600}
+.sum{background:#fff;color:#13201a;border-radius:18px;padding:20px;display:grid;gap:14px;align-content:start}
+:root[data-theme=dark] .sum{background:#183326;color:#e9f1ec}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .sum{background:#183326;color:#e9f1ec}}
+.big{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.big b{font:700 clamp(40px,6vw,60px)/1 Outfit,sans-serif}
+.big span{color:var(--mute)}
+.macro{display:grid;gap:8px}
+.mrow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.5em;align-items:center;gap:10px;font-size:14px}
+.bar{height:12px;border-radius:6px;background:light-dark(#edf1ee,#24372c);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px}
+.mrow em{font-style:normal;text-align:end;font-weight:600}
+.meals-bar{display:flex;height:34px;border-radius:10px;overflow:hidden;gap:2px}
+.meals-bar div{display:grid;place-items:center;font-size:12px;font-weight:600;color:#fff;background:var(--deep);white-space:nowrap;overflow:hidden}
+.meals-bar div:nth-child(2n){background:#2f7556}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--tom);color:#fff;font-weight:600}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:inherit}
+.calc{background:light-dark(#e9f4dc,#132a1e);border-bottom:1px solid var(--line);padding-block:24px}
+.calc h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px}
+.calc>.wrap>p{margin:0 0 16px;color:var(--mute);max-width:70ch}
+.cg{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:820px){.cg{grid-template-columns:minmax(0,1fr)}}
+.cf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px}
+.cf label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+.cf input,.cf select{height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px;width:100%}
+.cf .w2{grid-column:span 2}
+@media(max-width:400px){.cf .w2{grid-column:auto}}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;height:46px;background:var(--card)}
+.seg button{flex:1;border:0;background:transparent;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--deep);color:#fff;font-weight:600}
+.res{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:12px}
+.steps{display:grid;gap:8px}
+.st{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:15px}
+.st .bar{grid-column:1/-1;height:10px}
+.st b{font-weight:600}
+.meta{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.meta b{font:700 clamp(36px,5vw,48px)/1 Outfit,sans-serif;color:var(--tom-ink)}
+.res .sub{font-size:14px;color:var(--mute)}
+main{padding-block:28px 56px}
+.med{background:var(--card);border-top:1px solid var(--line);padding-block:32px 56px}
+.med h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px}
+.med h3{font:700 18px Outfit,sans-serif;margin:18px 0 10px}
+.med>.wrap>p{margin:0 0 8px;color:var(--mute);max-width:70ch}
+.mg{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.mg{grid-template-columns:minmax(0,1fr)}}
+.bc{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:14px;position:sticky;top:12px}
+@media(max-width:820px){.bc{position:static}}
+.bc .meta b{color:var(--deep)}
+:root[data-theme=dark] .bc .meta b{color:var(--lime)}
+.comp{display:flex;height:40px;border-radius:10px;overflow:hidden;font-size:13px;font-weight:600;color:#fff}
+.comp div{display:grid;place-items:center;white-space:nowrap;overflow:hidden}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kv div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kv span{display:block;font-size:13px;color:var(--mute)}
+.kv b{font:700 22px Outfit,sans-serif}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.ch{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.ch h4{margin:0;font:600 15px Inter,sans-serif;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ch h4 b{font:700 20px Outfit,sans-serif}
+.ch svg{width:100%;height:190px;display:block;margin-top:6px;overflow:visible}
+.ch .chg{font-size:13px;color:var(--mute);font-weight:500}
+.ch p{margin:8px 0 0;color:var(--mute);font-size:14px}
+.tt{background:light-dark(#eef3ec,#1a2c22);border-radius:12px;padding:12px 16px;font:700 20px Outfit,sans-serif;text-align:center;margin:16px 0 10px}
+.cmp{min-width:max-content}
+.cmp th,.cmp td{border:1px solid var(--line);text-align:center;padding:9px 12px;white-space:nowrap}
+.cmp thead th{background:light-dark(#f3f6f2,#17271e);color:var(--ink);font-weight:600;font-size:14px}
+.cmp tbody th{font-weight:500;text-align:center;color:var(--ink);font-size:15px}
+.cmp .dl{font-size:12px;color:var(--mute)}
+.cmp button{width:auto;font-size:13px;color:var(--tom-ink)}
+.hist{width:100%;border-collapse:collapse;font-size:15px}
+.hist th,.hist td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:start}
+.hist th{font-size:13px;color:var(--mute);font-weight:500}
+.hist button{border:0;background:transparent;color:var(--mute);font-size:18px;width:36px;height:36px}
+.hb{display:inline-block;height:8px;border-radius:4px;background:var(--tom);vertical-align:middle;margin-left:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:18px}
+.meal{background:var(--card);border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column}
+.mh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.ico{width:40px;height:40px;border-radius:12px;background:light-dark(#e6f3d0,#22402f);display:grid;place-items:center;color:var(--deep)}
+:root[data-theme=dark] .ico{color:var(--lime)}
+.mh input{border:0;background:transparent;padding:2px 0;width:100%}
+.mh .nm{font:700 18px Outfit,sans-serif}
+.mh .tm{font-size:14px;color:var(--mute);width:6em}
+.kc{text-align:end;font-weight:600;white-space:nowrap}
+.kc small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.pct{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);justify-content:flex-end}
+.pct input{width:3.6em;height:32px;border:1px solid var(--line);border-radius:8px;background:transparent;text-align:center;font-size:16px}
+ul{list-style:none;margin:0;padding:0}
+.food{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.food h3{font:600 16px Inter,sans-serif}
+.food .ms{color:var(--ink);font-size:15px}
+.food .ms b{color:var(--tom-ink)}
+.food .sub{font-size:13px;color:var(--mute)}
+.ctl{display:flex;gap:4px;align-items:center;grid-row:span 2;align-self:center}
+.sw{justify-self:start;border:0;background:transparent;color:var(--tom-ink);font-weight:600;font-size:14px;padding:6px 0;min-height:32px}
+.swp{grid-column:1/-1;background:light-dark(#f3f8ee,#11231a);border-radius:12px;padding:10px 12px;display:grid;gap:4px}
+.swp p{margin:0 0 4px;font-size:13px;color:var(--mute)}
+.swp button{display:flex;justify-content:space-between;gap:10px;text-align:start;border:0;background:var(--card);border-radius:10px;padding:10px 12px;font-size:15px;min-height:44px}
+.swp button:hover{outline:2px solid var(--tom)}
+.swp small{color:var(--mute);text-align:end}
+.ctl button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:transparent;font-size:18px;line-height:1}
+.ctl .x{color:var(--mute)}
+.fix{font-size:12px;background:light-dark(#e6f3d0,#22402f);color:light-dark(#2b5a1c,#d9f0a3);padding:1px 8px;border-radius:999px;margin-left:6px;font-weight:500;vertical-align:2px}
+.warn{margin:10px 16px 0;padding:8px 12px;border-radius:10px;background:light-dark(#fff1ec,#3a1d15);color:var(--tom-ink);font-size:14px}
+.add{padding:14px 16px 16px;margin-top:auto;position:relative;border-radius:0 0 17px 17px;background:light-dark(#f3f8ee,#11231a)}
+.add label{display:block;font-weight:600;font-size:15px;margin-bottom:6px;color:light-dark(var(--deep),var(--lime))}
+.add .in{position:relative}
+.add:focus-within{z-index:6}
+.add .in svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--tom-ink);pointer-events:none}
+.add input{width:100%;height:48px;border-radius:12px;border:2px solid var(--tom);background:var(--card);padding:0 14px 0 42px;font-size:16px}
+.sug .new{color:var(--tom-ink);font-weight:600;border-top:1px solid var(--line)}
+.ov{position:fixed;inset:0;background:#0008;display:grid;place-items:center;padding:16px;z-index:20}
+.ov[hidden]{display:none}
+.dlg{background:var(--card);color:var(--ink);border-radius:18px;padding:20px;width:min(100%,520px);max-height:100%;overflow:auto;display:grid;gap:14px}
+.dlg h2{font-size:24px}
+.dlg p{margin:0;font-size:14px;color:var(--mute)}
+.dlg .cf{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dlg .err{color:var(--tom-ink);font-size:14px;min-height:1em}
+.sug{position:absolute;left:16px;right:16px;top:calc(100% - 10px);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px #0003;max-height:260px;overflow:auto;z-index:5}
+.sug button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:start;padding:10px 14px;border:0;background:transparent;font-size:15px}
+.sug button:hover,.sug button:focus{background:light-dark(#f0f5ee,#1d3326)}
+.sug small{color:var(--mute);white-space:nowrap}
+.empty{padding:18px 16px;color:var(--mute);font-size:15px}
+.note{margin-top:28px;font-size:13px;color:var(--mute);max-width:70ch}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:10px 18px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+
+/* formato de app */
+.login{position:fixed;inset:0;z-index:40;background:var(--deep);color:#fff;display:grid;place-items:center;padding:24px}
+.lbox{max-width:380px;display:grid;gap:14px;justify-items:center;text-align:center}
+.lbox h1{font-size:40px}
+.lbox p{margin:0;color:#cfe3d7;font-size:17px}
+.lbox small{color:#cfe3d7;font-size:13px}
+.lbox .err{color:#ffb4a3;min-height:1em}
+.gbtn{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 22px;border-radius:14px;border:0;background:#fff;color:#1f1f1f;font-weight:600;font-size:17px;margin-top:8px}
+.acct{display:flex;align-items:center;gap:8px;font-size:14px;color:#cfe3d7;min-width:0}
+.acct span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px}
+.acct button{min-height:36px;padding:0 12px;border-radius:10px;border:1px solid #2c5c46;background:transparent;color:#fff;font-size:14px}
+.cbanner{position:sticky;top:0;z-index:12;background:var(--tom);color:#fff;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:15px}
+.cbanner button{min-height:40px;padding:0 12px;border-radius:10px;border:0;background:#fff;color:#c8381a;font-weight:600}
+.clist{display:grid;gap:10px;margin-top:8px}
+.cl{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cl h3{font:700 17px Outfit,sans-serif;margin:0}
+.cl p{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.tabs.six{grid-template-columns:repeat(6,minmax(0,1fr))}
+.tabs.six a{font-size:11px}
+
+html{background:var(--bg)}
+@media(min-width:560px){html{background:light-dark(#dfe7e1,#07110c)}body{max-width:520px;margin:0 auto;min-height:100vh;box-shadow:0 0 40px #0002}}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:none;padding-inline:16px}
+header{padding-block:12px}
+.logo{font-size:20px}
+.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,520px);z-index:15;margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(8px + env(safe-area-inset-bottom,0px))}
+.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;padding:4px 2px;border:0;border-radius:14px;color:var(--mute);font-size:12px;font-weight:500;text-decoration:none}
+.tabs a[aria-current=page]{color:light-dark(var(--deep),var(--lime));background:light-dark(#e6f3d0,#22402f);font-weight:700}
+.hero,.cg,.mg{grid-template-columns:minmax(0,1fr)!important}
+.bc{position:static!important}
+.set h1,.hb1 h1{font-size:28px}
+.calc h2,.med h2,.soon h2{font-size:26px}
+.big b{font-size:44px}
+.set,.sum{border-radius:18px}
+.hb1{padding-block:8px 64px}
+.hs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.hs b{font-size:22px}
+.hs span{font-size:12px}
+.next{margin-top:-46px;background:var(--card);border-radius:20px;box-shadow:0 10px 30px #00000014;padding:16px;display:grid;gap:8px;position:relative}
+.next .nt{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:var(--tom-ink)}
+.next h2{font-size:20px}
+.next ul{display:grid;gap:4px;font-size:14px}
+.next li{display:flex;justify-content:space-between;gap:10px}
+.next li span{color:var(--mute);text-align:end}
+.next a{justify-self:start;min-height:44px;display:flex;align-items:center;padding:0 18px;border-radius:12px;background:var(--tom);color:#fff;text-decoration:none;font-weight:600}
+.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.tile{grid-template-rows:84px auto;border-radius:18px}
+.tile div{padding:10px 12px 12px;gap:2px}
+.tile h2{font-size:17px}
+.tile p{display:none}
+.tile small{font-size:12px}
+.grid{grid-template-columns:minmax(0,1fr)}
+.sug{max-height:220px}
+.toast{bottom:96px}
+.ov{z-index:30}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <div class="logo"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#fff"/><circle cx="17" cy="17" r="10" fill="none" stroke="#d9f0a3" stroke-width="3"/><path d="M17 7a10 10 0 0 1 10 10H17z" fill="#ff5a36"/></svg>NutriGrama</div>
+   <span class="tag" id="demo" hidden>Modo demonstração (sem login)</span><div class="acct" id="acct" hidden><span id="who"></span><button id="logout" type="button">Sair</button></div>
+  </div>
+ </div>
+</header>
+<div class="login" id="login" hidden>
+ <div class="lbox">
+  <svg width="64" height="64" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#fff"/><circle cx="17" cy="17" r="10" fill="none" stroke="#d9f0a3" stroke-width="3"/><path d="M17 7a10 10 0 0 1 10 10H17z" fill="#ff5a36"/></svg>
+  <h1>NutriGrama</h1>
+  <p>Sua dieta calculada grama a grama, suas medidas e receitas em um só lugar.</p>
+  <button class="gbtn" id="glogin" type="button"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Entrar com Google</button>
+  <div class="err" id="lerr"></div>
+  <small>Ao entrar, seus dados ficam guardados na sua conta. Esta ferramenta é educativa e não substitui o acompanhamento do seu nutricionista.</small>
+ </div>
+</div>
+<div class="cbanner" id="cbanner" hidden>Você está vendo a conta de <b id="cbname"></b><button id="cback" type="button">Voltar para minha conta</button></div>
+<section class="soon" data-view="admin" aria-labelledby="adt"><div class="wrap">
+ <h2 id="adt">Administração</h2>
+ <p>Clientes que entraram no NutriGrama. Toque em Abrir para ver e ajustar a dieta e as medidas da pessoa; as mudanças ficam salvas na conta dela.</p>
+ <div class="acts" style="align-items:center"><input id="csearch" type="search" placeholder="Buscar por nome ou e-mail" aria-label="Buscar cliente" style="flex:1;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px"><button class="btn ghost" id="creload" type="button">Atualizar</button></div>
+ <p class="rmsg" id="ccount" style="margin-top:10px"></p>
+ <div id="clist" class="clist"></div>
+</div></section>
+<section class="home" data-view="inicio" aria-labelledby="ht">
+ <div class="hb1"><div class="wrap">
+  <h1 id="ht">Olá! Vamos cuidar do dia?</h1>
+  <div class="hs" id="hsum"></div>
+ </div></div>
+ <div class="wrap"><div class="next" id="hnext"></div><div class="tiles" id="tiles"></div></div>
+</section>
+<section class="soon" data-view="fotos" aria-labelledby="ft"><div class="wrap">
+ <h2 id="ft">Fotos por mês</h2>
+ <p>Aqui a pessoa vai guardar fotos de frente, de lado e de costas, separadas por mês, para comparar a evolução lado a lado. Esta área entra junto com o login pelo Google, porque as fotos precisam ficar guardadas na conta de cada pessoa com segurança.</p>
+ <div class="months" id="months"></div>
+</div></section>
+<section class="soon" data-view="receitas" aria-labelledby="rt"><div class="wrap">
+ <h2 id="rt">Dicas de receitas</h2>
+ <p>Vídeos de receitas saudáveis com ingredientes e calorias. Todo mundo que abrir o NutriGrama vê estas receitas.</p>
+ <form class="rform" id="rform" hidden novalidate>
+  <h3>Publicar receita em vídeo</h3>
+  <div class="cf">
+   <label class="w2">Nome da receita<input id="rtit" maxlength="80" placeholder="ex.: Panqueca de banana com aveia"></label>
+   <label>Calorias por porção (opcional)<input id="rkc" type="number" inputmode="numeric" min="0" max="3000"></label>
+   <label>Rende (porções, opcional)<input id="rpor" type="number" inputmode="numeric" min="1" max="50"></label>
+   <label class="w2">Ingredientes e modo de preparo<textarea id="rtxt" rows="5" maxlength="4000" placeholder="1 banana&#10;2 colheres de sopa de aveia&#10;1 ovo&#10;&#10;Amasse a banana, misture tudo e doure na frigideira."></textarea></label>
+   <label class="w2">Vídeo do celular ou computador (até 32 MB)<input id="rfile" type="file" accept="video/*"></label>
+   <label class="w2">ou link do vídeo (YouTube, Instagram, TikTok)<input id="rlink" type="url" placeholder="https://"></label>
+  </div>
+  <div class="err" id="rerr"></div>
+  <div class="acts"><button class="btn" type="submit" id="rpub">Publicar receita</button></div>
+ </form>
+ <div class="rlist" id="rlist"><p class="rmsg">Carregando receitas…</p></div>
+</div></section>
+<div class="dh" data-view="dieta"><div class="wrap">
+  <div class="hero">
+   <section class="set" aria-label="Configuração da dieta">
+    <h1>Monte sua dieta pelas calorias do dia</h1>
+    <p>Escolha as calorias e as refeições, adicione o que você vai comer e o NutriGrama calcula a quantidade de cada alimento.</p>
+    <div class="row">
+     <label class="f">Calorias por dia (kcal)<input id="kcal" type="number" inputmode="numeric" min="800" max="6000" step="50"></label>
+     <label class="f">Refeições por dia<select id="nmeals"></select></label>
+    </div>
+    <div class="f" style="gap:8px"><span style="font-size:14px;color:#cfe3d7">Como dividir as calorias</span>
+     <div class="dist" id="dist">
+      <button class="chip" data-d="padrao">Padrão</button>
+      <button class="chip" data-d="igual">Igual</button>
+      <button class="chip" data-d="almoco">Almoço maior</button>
+     </div>
+    </div>
+   </section>
+   <section class="sum" aria-label="Resumo do dia">
+    <div class="big"><b id="tot">0</b><span id="totsub">kcal no dia</span></div>
+    <div class="macro" id="macros"></div>
+    <div class="meals-bar" id="mbar" aria-label="Calorias por refeição"></div>
+    <div class="acts">
+     <button class="btn" id="copy">Copiar a dieta</button>
+     <button class="btn ghost" id="undo">Desfazer</button>
+     <button class="btn ghost" id="reset">Recomeçar exemplo</button>
+    </div>
+   </section>
+  </div>
+ </div>
+</div>
+<section class="calc" data-view="calorias" aria-labelledby="ct">
+ <div class="wrap">
+  <h2 id="ct">Descubra suas calorias</h2>
+  <p>Informe seus dados e o objetivo. O NutriGrama estima quanto seu corpo gasta por dia e sugere a meta de calorias da dieta.</p>
+  <div class="cg">
+   <div class="cf">
+    <div class="w2" style="display:grid;gap:6px;font-size:14px;color:var(--mute)"><span id="sxl">Sexo</span><div class="seg" id="sexo" role="group" aria-labelledby="sxl"><button type="button" data-v="f">Feminino</button><button type="button" data-v="m">Masculino</button></div></div>
+    <label>Idade (anos)<input id="idade" type="number" inputmode="numeric" min="15" max="90"></label>
+    <label>Peso (kg)<input id="peso" type="number" inputmode="decimal" min="35" max="250" step="0.1"></label>
+    <label>Altura (cm)<input id="altura" type="number" inputmode="numeric" min="130" max="220"></label>
+    <label class="w2">Nível de atividade<select id="ativ">
+     <option value="1.2">Sedentário: pouco ou nenhum exercício</option>
+     <option value="1.375">Leve: exercício 1 a 3 vezes por semana</option>
+     <option value="1.55">Moderado: exercício 3 a 5 vezes por semana</option>
+     <option value="1.725">Intenso: exercício 6 a 7 vezes por semana</option>
+     <option value="1.9">Muito intenso: treino pesado ou trabalho físico</option>
+    </select></label>
+    <label class="w2">Objetivo<select id="obj">
+     <option value="-0.2">Emagrecer</option>
+     <option value="-0.1">Emagrecer devagar</option>
+     <option value="0">Manter o peso</option>
+     <option value="0.1">Ganhar massa muscular</option>
+    </select></label>
+   </div>
+   <div class="res" aria-live="polite">
+    <div class="steps" id="steps"></div>
+    <div class="meta"><b id="meta">0</b><span>kcal por dia sugeridas</span></div>
+    <div class="sub" id="rsub"></div>
+    <div class="acts"><button class="btn" id="usar">Usar esta meta na minha dieta</button></div>
+   </div>
+  </div>
+ </div>
+</section>
+<main class="wrap" data-view="dieta">
+ <div class="grid" id="meals"></div>
+ <p class="note">Valores por 100 g da Tabela Brasileira de Composição de Alimentos (TACO, 4ª ed., NEPA/UNICAMP). Alimentos marcados com * não estão na TACO e usam valores médios de rótulo. Verduras e legumes marcados como “livre” têm quantidade fixa e o restante da refeição se ajusta. A dieta de exemplo já vem preenchida para teste. Esta ferramenta é educativa e não substitui avaliação individual.</p>
+</main>
+<section class="med" id="medidas" data-view="medidas" aria-labelledby="mt">
+ <div class="wrap">
+  <h2 id="mt">Minhas medidas</h2>
+  <p>Anote peso, circunferências e dobras cutâneas para acompanhar o percentual de gordura e a massa livre de gordura. As dobras são medidas em milímetros com adipômetro, sempre do lado direito do corpo. O cálculo usa o sexo e a idade preenchidos em “Descubra suas calorias”.</p>
+  <div class="mg">
+   <div>
+    <div class="cf">
+     <label>Data<input id="md" type="date"></label>
+     <label>Peso (kg)<input id="mp" type="number" inputmode="decimal" min="30" max="300" step="0.1"></label>
+     <label>Altura (cm)<input id="mh" type="number" inputmode="numeric" min="120" max="230"></label>
+     <label>Protocolo das dobras<select id="mprot"><option value="7">7 dobras (Jackson & Pollock)</option><option value="3">3 dobras (Jackson & Pollock)</option></select></label>
+    </div>
+    <h3>Dobras cutâneas (mm)</h3>
+    <div class="cf" id="mdob"></div>
+    <h3>Circunferências (cm)</h3>
+    <div class="cf" id="mcir"></div>
+    <div class="acts" style="margin-top:18px"><button class="btn" id="msave">Salvar medição</button><button class="btn ghost" id="mclear">Limpar campos</button></div>
+   </div>
+   <div class="bc" aria-live="polite" id="mres"></div>
+  </div>
+  <h3>Evolução</h3>
+  <div class="charts" id="mchart"></div>
+  <h3>Histórico</h3>
+  <div id="mhist"></div>
+ </div>
+</section>
+<div class="ov" id="ov" hidden><form class="dlg" id="nf" role="dialog" aria-modal="true" aria-labelledby="nft" novalidate>
+ <h2 id="nft">Cadastrar alimento</h2>
+ <p>Use os dados da embalagem (tabela nutricional) ou da TACO. Os valores são por 100 g. Se a embalagem mostrar por porção, divida pelo peso da porção e multiplique por 100.</p>
+ <div class="cf">
+  <label class="w2">Nome do alimento<input id="nn" required></label>
+  <label>Calorias (kcal em 100 g)<input id="nk" type="number" inputmode="decimal" min="0" step="0.1"></label>
+  <label>Proteína (g em 100 g)<input id="np" type="number" inputmode="decimal" min="0" step="0.1"></label>
+  <label>Carboidrato (g em 100 g)<input id="nc" type="number" inputmode="decimal" min="0" step="0.1"></label>
+  <label>Gordura (g em 100 g)<input id="ng" type="number" inputmode="decimal" min="0" step="0.1"></label>
+  <label>Medida caseira<input id="nu" placeholder="ex.: fatia, unidade"></label>
+  <label>Gramas de 1 medida<input id="nug" type="number" inputmode="decimal" min="1" step="1"></label>
+ </div>
+ <div class="err" id="nerr"></div>
+ <div class="acts"><button class="btn" type="submit">Salvar e adicionar</button><button class="btn ghost" type="button" id="ncan">Cancelar</button></div>
+</form></div>
+<div class="toast" id="toast" role="status"></div>
+<nav class="tabs" aria-label="Menu principal"><a href="#inicio"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Início</a><a href="#dieta"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>Dieta</a><a href="#calorias"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3 4 6 6 6 10a6 6 0 0 1-12 0c0-3 2-4 3-7 1 2 2 3 3 3z"/></svg>Calorias</a><a href="#medidas"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Medidas</a><a href="#receitas"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v3a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6zM8 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4"/></svg>Receitas</a><a href="#admin" id="tab-admin" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Admin</a></nav>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+// [nome, kcal, prot, carb, gord, unidade singular, plural, g por unidade, porção base (g), livre?, fora da TACO?]
+const F=[
+['Arroz branco cozido',128,2.5,28.1,0.2,'colher de sopa cheia','colheres de sopa cheias',25,100],
+['Arroz integral cozido',124,2.6,25.8,1.0,'colher de sopa cheia','colheres de sopa cheias',25,100],
+['Feijão carioca cozido',76,4.8,13.6,0.5,'concha média','conchas médias',85,85],
+['Feijão preto cozido',77,4.5,14.0,0.5,'concha média','conchas médias',85,85],
+['Feijão fradinho cozido',78,5.1,13.5,0.6,'concha média','conchas médias',85,85],
+['Lentilha cozida',93,6.3,16.3,0.5,'concha média','conchas médias',85,85],
+['Macarrão cozido',158,5.8,30.9,0.9,'pegador','pegadores',60,110,0,1],
+['Batata-doce cozida',77,0.6,18.4,0.1,'colher de servir','colheres de servir',50,120],
+['Batata inglesa cozida',52,1.2,11.9,0,'unidade média','unidades médias',130,130],
+['Mandioca (macaxeira) cozida',125,0.6,30.1,0.3,'pedaço médio','pedaços médios',60,100],
+['Cuscuz de milho cozido',113,2.2,25.3,0.7,'fatia média','fatias médias',70,120],
+['Inhame cozido',97,2.1,23.2,0.2,'pedaço médio','pedaços médios',60,100,0,1],
+['Tapioca (goma hidratada)',240,0,60,0,'colher de sopa','colheres de sopa',20,50,0,1],
+['Pão francês',300,8.0,58.6,3.1,'unidade','unidades',50,50],
+['Pão de forma integral',253,9.4,49.9,3.7,'fatia','fatias',25,50],
+['Aveia em flocos',394,13.9,66.6,8.5,'colher de sopa','colheres de sopa',15,30],
+['Ovo cozido',146,13.3,0.6,9.5,'unidade média','unidades médias',45,90],
+['Ovo mexido / frito',240,15.6,1.2,18.6,'unidade média','unidades médias',45,90],
+['Clara de ovo cozida',59,13.4,0,0.1,'clara','claras',30,60],
+['Peito de frango grelhado',159,32.0,0,2.5,'filé médio','filés médios',100,120],
+['Frango desfiado (peito cozido)',163,31.5,0,3.2,'colher de sopa cheia','colheres de sopa cheias',25,100],
+['Coxa de frango sem pele',167,26.9,0,5.8,'unidade','unidades',70,140],
+['Patinho grelhado',219,35.9,0,7.3,'bife médio','bifes médios',100,100],
+['Carne moída (acém) cozida',212,26.7,0,10.9,'colher de sopa cheia','colheres de sopa cheias',25,100],
+['Maminha grelhada',153,30.7,0,2.4,'fatia média','fatias médias',80,120],
+['Lombo de porco assado',210,35.7,0,6.4,'fatia média','fatias médias',80,100],
+['Tilápia grelhada',128,26.2,0,2.7,'filé médio','filés médios',120,120,0,1],
+['Pescada (filé)',154,28.6,0,3.6,'filé médio','filés médios',100,120],
+['Salmão grelhado',243,26.1,0,14.5,'posta média','postas médias',120,120],
+['Sardinha assada',164,32.2,0,3.0,'unidade','unidades',40,80],
+['Atum em conserva (drenado)',166,26.2,0,6.0,'colher de sopa','colheres de sopa',20,60],
+['Queijo minas frescal',264,17.4,3.2,20.2,'fatia média','fatias médias',30,30],
+['Queijo mussarela',330,22.6,3.0,25.2,'fatia','fatias',15,30],
+['Ricota',140,12.6,3.8,8.1,'fatia média','fatias médias',30,30],
+['Requeijão cremoso',257,9.6,2.4,23.4,'colher de sopa','colheres de sopa',30,30],
+['Iogurte natural',51,4.1,1.9,3.0,'pote','potes',170,170],
+['Iogurte natural desnatado',41,3.8,5.8,0.3,'pote','potes',170,170],
+['Leite integral',61,3.1,4.7,3.2,'copo (200 ml)','copos (200 ml)',200,200,0,1],
+['Leite desnatado',35,3.4,5.0,0.2,'copo (200 ml)','copos (200 ml)',200,200,0,1],
+['Whey protein',400,80,8,6,'scoop','scoops',30,30,0,1],
+['Banana prata',98,1.3,26.0,0.1,'unidade média','unidades médias',60,60],
+['Maçã fuji',56,0.3,15.2,0,'unidade média','unidades médias',130,130],
+['Mamão papaia',40,0.5,10.4,0.1,'unidade pequena','unidades pequenas',270,135],
+['Mamão formosa',45,0.8,11.6,0.1,'fatia média','fatias médias',170,170],
+['Laranja pera',37,1.0,8.9,0.1,'unidade média','unidades médias',140,140],
+['Morango',30,0.9,6.8,0.3,'unidade','unidades',12,120],
+['Melancia',33,0.9,8.1,0,'fatia média','fatias médias',200,200],
+['Abacaxi',48,0.9,12.3,0.1,'fatia média','fatias médias',75,150],
+['Manga',51,0.9,12.8,0.2,'unidade pequena','unidades pequenas',200,150],
+['Uva itália',53,0.7,13.6,0.2,'cacho pequeno','cachos pequenos',100,100],
+['Goiaba',54,1.1,13.0,0.4,'unidade média','unidades médias',170,170],
+['Kiwi',51,1.3,11.5,0.6,'unidade','unidades',75,75],
+['Abacate',96,1.2,6.0,8.4,'colher de sopa','colheres de sopa',30,60],
+['Castanha-do-pará',643,14.5,15.1,63.5,'unidade','unidades',4,12],
+['Castanha de caju',570,18.5,29.1,46.3,'unidade','unidades',2.5,15],
+['Amendoim torrado',606,22.5,18.7,54.0,'colher de sopa','colheres de sopa',15,15],
+['Pasta de amendoim',588,25,20,50,'colher de sopa','colheres de sopa',15,15,0,1],
+['Semente de chia',486,16.5,42.1,30.7,'colher de sopa cheia','colheres de sopa cheias',15,15,0,1],
+['Linhaça',495,14.1,43.3,32.3,'colher de sopa','colheres de sopa',10,10],
+['Mel',309,0,84.0,0,'colher de chá','colheres de chá',7,7],
+['Azeite de oliva',884,0,0,100,'colher de sopa','colheres de sopa',8,8],
+['Manteiga',726,0.4,0.1,82.4,'ponta de faca','pontas de faca',5,5],
+['Alface',14,1.7,2.4,0.1,'prato raso','pratos rasos',40,40,1],
+['Tomate',15,1.1,3.1,0.2,'unidade média','unidades médias',100,100,1],
+['Pepino',10,0.9,2.0,0,'unidade média','unidades médias',100,100,1],
+['Cenoura crua ralada',34,1.3,7.7,0.2,'colher de sopa','colheres de sopa',12,36,1],
+['Brócolis cozido',25,2.1,4.4,0.5,'ramo','ramos',20,60,1],
+['Abobrinha cozida',15,1.1,3.0,0.2,'colher de sopa cheia','colheres de sopa cheias',30,60,1],
+['Beterraba cozida',32,1.3,7.2,0.1,'colher de sopa','colheres de sopa',20,40,1],
+['Chuchu cozido',19,0.4,4.8,0,'colher de sopa cheia','colheres de sopa cheias',30,60,1],
+['Café sem açúcar',9,0.7,1.5,0.1,'xícara pequena','xícaras pequenas',50,50,1]
+].map((a,i)=>({id:i,n:a[0],k:a[1],p:a[2],c:a[3],g:a[4],us:a[5],up:a[6],ug:a[7],base:a[8],fix:!!a[9],ext:!!a[10]}));
+const GR={
+ carbo:['Arroz branco cozido','Arroz integral cozido','Macarrão cozido','Batata-doce cozida','Batata inglesa cozida','Mandioca (macaxeira) cozida','Cuscuz de milho cozido','Inhame cozido','Tapioca (goma hidratada)','Pão francês','Pão de forma integral','Aveia em flocos'],
+ feijao:['Feijão carioca cozido','Feijão preto cozido','Feijão fradinho cozido','Lentilha cozida'],
+ prot:['Ovo cozido','Ovo mexido / frito','Clara de ovo cozida','Peito de frango grelhado','Frango desfiado (peito cozido)','Coxa de frango sem pele','Patinho grelhado','Carne moída (acém) cozida','Maminha grelhada','Lombo de porco assado','Tilápia grelhada','Pescada (filé)','Salmão grelhado','Sardinha assada','Atum em conserva (drenado)'],
+ lat:['Queijo minas frescal','Queijo mussarela','Ricota','Requeijão cremoso','Iogurte natural','Iogurte natural desnatado','Leite integral','Leite desnatado','Whey protein'],
+ fruta:['Banana prata','Maçã fuji','Mamão papaia','Mamão formosa','Laranja pera','Morango','Melancia','Abacaxi','Manga','Uva itália','Goiaba','Kiwi'],
+ gord:['Abacate','Castanha-do-pará','Castanha de caju','Amendoim torrado','Pasta de amendoim','Semente de chia','Linhaça','Azeite de oliva','Manteiga'],
+ verd:['Alface','Tomate','Pepino','Cenoura crua ralada','Brócolis cozido','Abobrinha cozida','Beterraba cozida','Chuchu cozido']};
+const GRN={carbo:'carboidratos',feijao:'leguminosas',prot:'proteínas',lat:'laticínios',fruta:'frutas',gord:'gorduras boas',verd:'verduras e legumes'};
+for(const [g,l] of Object.entries(GR))l.forEach(n=>{const f=F.find(x=>x.n===n);if(f)f.gr=g});
+F.forEach(f=>{if(!f.gr)f.gr='outros'});
+const byName=Object.fromEntries(F.map(f=>[f.n,f]));
+let swapOpen='';
+const NAMES=['Café da manhã','Lanche da manhã','Almoço','Lanche da tarde','Jantar','Ceia','Pré-treino','Pós-treino'];
+const TIMES=['07:00','10:00','12:30','16:00','19:30','22:00','17:30','20:00'];
+const DIST={
+ padrao:{1:[100],2:[45,55],3:[30,40,30],4:[25,35,15,25],5:[20,10,35,10,25],6:[20,10,30,10,20,10],7:[18,8,28,8,10,18,10],8:[16,8,26,8,10,16,8,8]},
+ almoco:{1:[100],2:[40,60],3:[25,50,25],4:[20,45,10,25],5:[15,10,45,10,20],6:[15,8,40,10,20,7],7:[15,7,38,7,8,18,7],8:[14,6,35,7,8,16,7,7]}
+};
+const sample=()=>({kcal:2000,dist:'padrao',meals:[
+ {n:'Café da manhã',t:'07:00',foods:[['Ovo mexido / frito',1],['Pão de forma integral',1],['Mamão papaia',1],['Semente de chia',1],['Café sem açúcar',1]]},
+ {n:'Lanche da manhã',t:'10:00',foods:[['Iogurte natural',1],['Banana prata',1]]},
+ {n:'Almoço',t:'12:30',foods:[['Arroz branco cozido',1],['Feijão carioca cozido',1],['Peito de frango grelhado',1],['Alface',1],['Tomate',1],['Azeite de oliva',1]]},
+ {n:'Lanche da tarde',t:'16:00',foods:[['Cuscuz de milho cozido',1],['Queijo minas frescal',1]]},
+ {n:'Jantar',t:'19:30',foods:[['Batata-doce cozida',1],['Patinho grelhado',1],['Brócolis cozido',1]]}
+]});
+const KEY='pratocerto.v1';
+let S,hist=[];
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!Array.isArray(S.meals))S=sample();
+if(!Array.isArray(S.custom))S.custom=[];
+const addF=c=>{if(byName[c.n])return;const f={gr:'outros',id:F.length,n:c.n,k:c.k,p:c.p,c:c.c,g:c.g,us:c.u,up:c.u.endsWith('s')?c.u:c.u+'(s)',ug:c.ug,base:c.ug,fix:false,ext:false,mine:true};F.push(f);byName[f.n]=f};
+S.custom.forEach(addF);
+S.meals.forEach(m=>{m.foods=m.foods.filter(f=>byName[f[0]])});
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let LOCAL_ON=true,remoteSave=()=>{};
+const save=()=>{if(LOCAL_ON){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}remoteSave()};
+const push=()=>{hist.push(JSON.stringify(S));if(hist.length>40)hist.shift()};
+const pcts=()=>{const n=S.meals.length;if(S.dist==='custom')return S.meals.map(m=>+m.pct||0);if(S.dist==='igual')return S.meals.map(()=>100/n);return DIST[S.dist][n].slice()};
+const frac=q=>{const w=Math.floor(q),r=q-w;const fr={0:'',0.25:'¼',0.5:'½',0.75:'¾'}[r];return w&&fr?w+' '+fr:w?String(w):fr};
+function measure(f,g){
+ let step=g/f.ug<2?0.25:0.5;let q=Math.round(g/f.ug/step)*step;if(q===0)q=0.25;
+ const word=q>1?f.up:f.us;return frac(q)+' '+word;
+}
+const rg=g=>g<20?Math.max(1,Math.round(g)):Math.round(g/5)*5;
+function calc(){
+ const P=pcts(),total=S.kcal;
+ return S.meals.map((m,i)=>{
+  const target=total*(P[i]||0)/100;
+  const items=m.foods.map(([n,w])=>({f:byName[n],w}));
+  const fixK=items.filter(x=>x.f.fix).reduce((s,x)=>s+x.f.base*x.w*x.f.k/100,0);
+  const flexK=items.filter(x=>!x.f.fix).reduce((s,x)=>s+x.f.base*x.w*x.f.k/100,0);
+  const k=flexK>0?Math.max(0,(target-fixK)/flexK):0;
+  const rows=items.map(x=>{const raw=x.f.base*x.w*(x.f.fix?1:k);const g=rg(raw);return{...x,g,kc:g*x.f.k/100,p:g*x.f.p/100,c:g*x.f.c/100,gg:g*x.f.g/100}});
+  const sum=k2=>rows.reduce((s,r)=>s+r[k2],0);
+  return{target,k,rows,kc:sum('kc'),p:sum('p'),c:sum('c'),g:sum('gg'),pct:P[i]};
+ });
+}
+const icon='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2 1-3 4-3 7s1 4 3 4"/></svg>';
+function swapPanel(x,j){
+ const used=new Set(S.meals.flatMap(m=>m.foods.map(f=>f[0])));
+ const opts=F.filter(f=>f.gr===x.f.gr&&f.n!==x.f.n);
+ const kc=x.kc;
+ return `<div class="swp"><p>Troque por outro alimento de ${GRN[x.f.gr]} na quantidade que dá as mesmas ${Math.round(kc)} kcal:</p>${opts.map(f=>{const g=rg(kc/(f.k/100));return `<button data-sub="${esc(f.n)}" data-j="${j}">${esc(f.n)}<small>${measure(f,g)} ou ${g} g</small></button>`}).join('')}</div>`;
+}
+function render(){
+ const R=calc();
+ $('kcal').value=S.kcal;
+ $('nmeals').value=S.meals.length;
+ document.querySelectorAll('#dist .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===S.dist));
+ const T=R.reduce((a,r)=>({kc:a.kc+r.kc,p:a.p+r.p,c:a.c+r.c,g:a.g+r.g}),{kc:0,p:0,c:0,g:0});
+ $('tot').textContent=Math.round(T.kc).toLocaleString('pt-BR');
+ $('totsub').textContent='kcal de '+S.kcal.toLocaleString('pt-BR')+' planejadas';
+ const ek=T.p*4+T.c*4+T.g*9||1;
+ $('macros').innerHTML=[['Proteínas',T.p,T.p*4,'var(--p)'],['Carboidratos',T.c,T.c*4,'var(--c)'],['Gorduras',T.g,T.g*9,'var(--g)']].map(([n,g,k,col])=>
+  `<div class="mrow"><span>${n}</span><div class="bar"><i style="width:${(k/ek*100).toFixed(1)}%;background:${col}"></i></div><em>${Math.round(g)} g</em></div>`).join('')+
+  `<div style="font-size:13px;color:var(--mute)">${Math.round(T.p*4/ek*100)}% proteína · ${Math.round(T.c*4/ek*100)}% carboidrato · ${Math.round(T.g*9/ek*100)}% gordura</div>`;
+ $('mbar').innerHTML=R.map((r,i)=>`<div style="flex:${Math.max(r.pct,1)}" title="${esc(S.meals[i].n)}">${Math.round(r.pct)}%</div>`).join('');
+ $('meals').innerHTML=R.map((r,i)=>{const m=S.meals[i];
+  let warn='';
+  if(!r.rows.some(x=>!x.f.fix))warn='Adicione um alimento que não seja “livre” para o cálculo fechar as calorias.';
+  else if(r.k>2.6)warn='As porções ficaram grandes. Que tal adicionar mais um alimento a esta refeição?';
+  else if(r.k<0.35&&r.k>0)warn='As porções ficaram pequenas. Tire um alimento ou aumente a parte desta refeição.';
+  return `<article class="meal" data-i="${i}">
+  <div class="mh"><div class="ico">${icon}</div>
+   <div><input class="nm" data-k="n" value="${esc(m.n)}" aria-label="Nome da refeição"><input class="tm" type="time" data-k="t" value="${esc(m.t)}" aria-label="Horário"></div>
+   <div><div class="kc">${Math.round(r.kc)} kcal<small>meta ${Math.round(r.target)}</small></div>
+   <label class="pct"><input type="number" data-k="pct" min="0" max="100" value="${Math.round(r.pct)}" aria-label="Parte do dia em %">% do dia</label></div>
+  </div>
+  ${warn?`<div class="warn">${warn}</div>`:''}
+  <ul>${r.rows.length?r.rows.map((x,j)=>`<li class="food">
+   <div><h3>${esc(x.f.n)}${x.f.ext?' *':''}${x.f.mine?' (seu)':''}${x.f.fix?'<span class="fix">livre</span>':''}</h3>
+   <div class="ms">${measure(x.f,x.g)} ou <b>${x.g} g</b></div>
+   <div class="sub">${Math.round(x.kc)} kcal · P ${x.p.toFixed(0)} g · C ${x.c.toFixed(0)} g · G ${x.gg.toFixed(0)} g</div>${x.f.gr!=='outros'?`<button class="sw" data-a="swap" data-j="${j}" aria-expanded="${swapOpen===i+'-'+j}">${swapOpen===i+'-'+j?'Fechar substituições':'⇄ Trocar por…'}</button>`:''}</div>
+   <div class="ctl">${x.f.fix?'':`<button data-a="less" data-j="${j}" aria-label="Menos ${esc(x.f.n)}">−</button><button data-a="more" data-j="${j}" aria-label="Mais ${esc(x.f.n)}">+</button>`}<button class="x" data-a="del" data-j="${j}" aria-label="Remover ${esc(x.f.n)}">×</button></div>
+  ${swapOpen===i+'-'+j?swapPanel(x,j):''}</li>`).join(''):'<li class="empty">Nenhum alimento ainda. Busque abaixo.</li>'}</ul>
+  <div class="add"><label for="add${i}">+ Adicionar alimento</label><div class="in"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" placeholder="Digite o alimento, ex.: arroz" id="add${i}" autocomplete="off"></div><div class="sug" hidden></div></div>
+ </article>`}).join('');
+ save();
+}
+function change(fn){push();fn();render()}
+$('nmeals').innerHTML=[1,2,3,4,5,6,7,8].map(n=>`<option value="${n}">${n}</option>`).join('');
+$('kcal').addEventListener('change',e=>{const v=Math.min(6000,Math.max(800,Math.round(+e.target.value/10)*10||2000));change(()=>S.kcal=v)});
+$('nmeals').addEventListener('change',e=>{const n=+e.target.value;change(()=>{
+ while(S.meals.length<n){const i=S.meals.length;S.meals.push({n:NAMES[i],t:TIMES[i],foods:[]})}
+ S.meals.length=n;if(S.dist==='custom')S.dist='padrao';
+ const order=S.meals.map((m,i)=>i).sort((a,b)=>S.meals[a].t.localeCompare(S.meals[b].t));S.meals=order.map(i=>S.meals[i]);})});
+$('dist').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)change(()=>S.dist=b.dataset.d)});
+$('undo').addEventListener('click',()=>{if(!hist.length)return toast('Nada para desfazer');S=JSON.parse(hist.pop());if(!S.prof)S.prof={...P0};if(!Array.isArray(S.medidas))S.medidas=[];if(!Array.isArray(S.custom))S.custom=[];renderCalc();render()});
+$('reset').addEventListener('click',()=>change(()=>{const pr=S.prof,cu=S.custom,me=S.medidas;S=sample();S.prof=pr;S.custom=cu;S.medidas=me}));
+const meals=$('meals');
+meals.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const card=b.closest('.meal');const i=+card.dataset.i;const m=S.meals[i];
+ if(b.dataset.new!==undefined){openNew(i,b.dataset.new);return}
+ if(b.dataset.add){change(()=>m.foods.push([b.dataset.add,1]));setTimeout(()=>$('add'+i)?.focus(),0);return}
+ const j=+b.dataset.j;
+ if(b.dataset.a==='swap'){swapOpen=swapOpen===i+'-'+j?'':i+'-'+j;render();return}
+ if(b.dataset.sub!==undefined){const nf=byName[b.dataset.sub],old=byName[m.foods[j][0]];if(!nf)return;const w=Math.min(8,Math.max(0.1,(old.base*m.foods[j][1]*old.k)/(nf.base*nf.k)));swapOpen='';change(()=>m.foods[j]=[nf.n,w]);toast(old.n+' trocado por '+nf.n);return}
+ if(b.dataset.a==='del'){swapOpen='';change(()=>m.foods.splice(j,1))}
+ if(b.dataset.a==='more')change(()=>m.foods[j][1]=Math.min(4,m.foods[j][1]+0.25));
+ if(b.dataset.a==='less')change(()=>m.foods[j][1]=Math.max(0.25,m.foods[j][1]-0.25));
+});
+meals.addEventListener('change',e=>{
+ const el=e.target,k=el.dataset.k;if(!k)return;const i=+el.closest('.meal').dataset.i;
+ if(k==='pct'){const cur=pcts();change(()=>{S.meals.forEach((m,x)=>m.pct=cur[x]);S.meals[i].pct=Math.max(0,Math.min(100,+el.value||0));
+   const rest=S.meals.reduce((s,m,x)=>x===i?s:s+m.pct,0),left=100-S.meals[i].pct;
+   S.meals.forEach((m,x)=>{if(x!==i)m.pct=rest>0?m.pct*left/rest:left/(S.meals.length-1)});S.dist='custom'});return}
+ change(()=>S.meals[i][k]=el.value);
+});
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+meals.addEventListener('input',e=>{
+ const el=e.target;if(el.type!=='search')return;const box=el.closest('.add').querySelector('.sug');const q=norm(el.value.trim());
+ if(!q){box.hidden=true;return}
+ const hits=F.filter(f=>norm(f.n).includes(q)).slice(0,8);
+ box.innerHTML=hits.map(f=>`<button type="button" data-add="${esc(f.n)}">${esc(f.n)}${f.mine?' (seu)':''}<small>${f.k} kcal/100 g</small></button>`).join('')+(hits.length?'':'<div class="empty">Não encontrei esse alimento na lista.</div>')+`<button type="button" class="new" data-new="${esc(el.value.trim())}">+ Cadastrar “${esc(el.value.trim())}” como alimento novo</button>`;
+ box.hidden=false;
+});
+meals.addEventListener('keydown',e=>{if(e.target.type==='search'&&e.key==='Enter'){const b=e.target.closest('.add').querySelector('.sug button');if(b)b.click()}if(e.key==='Escape'){const s=e.target.closest('.add')?.querySelector('.sug');if(s)s.hidden=true}});
+document.addEventListener('click',e=>{if(!e.target.closest('.add'))document.querySelectorAll('.sug').forEach(s=>s.hidden=true)});
+let tt;function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),1800)}
+$('copy').addEventListener('click',async()=>{
+ const R=calc();
+ const txt='Dieta de '+S.kcal+' kcal\n\n'+R.map((r,i)=>`${S.meals[i].t} - ${S.meals[i].n} (${Math.round(r.kc)} kcal)\n`+r.rows.map(x=>`• ${x.f.n}: ${measure(x.f,x.g)} ou ${x.g} g`).join('\n')).join('\n\n');
+ try{await navigator.clipboard.writeText(txt);toast('Dieta copiada')}catch(err){toast('Não consegui copiar neste navegador')}
+});
+const P0={s:'f',a:30,p:70,h:165,f:'1.375',o:'-0.2'};
+if(!S.prof)S.prof={...P0};
+const OBJ={'-0.2':'emagrecer','-0.1':'emagrecer devagar','0':'manter o peso','0.1':'ganhar massa muscular'};
+function prof(){const P=S.prof;
+ const tmb=10*P.p+6.25*P.h-5*P.a+(P.s==='m'?5:-161);
+ const get=tmb*(+P.f);
+ let meta=Math.round(get*(1+(+P.o))/50)*50;const piso=Math.max(Math.round(tmb/50)*50,P.s==='m'?1500:1200);
+ const lim=meta<piso;if(lim)meta=piso;
+ return{tmb,get,meta,lim};}
+function renderCalc(){
+ const P=S.prof;
+ document.querySelectorAll('#sexo button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===P.s));
+ $('idade').value=P.a;$('peso').value=P.p;$('altura').value=P.h;$('ativ').value=P.f;$('obj').value=P.o;
+ const ok=P.a>=15&&P.a<=90&&P.p>=35&&P.p<=250&&P.h>=130&&P.h<=220;
+ if(!ok){$('steps').innerHTML='';$('meta').textContent='–';$('rsub').textContent='Confira os dados: idade de 15 a 90 anos, peso de 35 a 250 kg e altura de 130 a 220 cm.';$('usar').disabled=true;return}
+ $('usar').disabled=false;
+ const r=prof(),mx=Math.max(r.get,r.meta)*1.08;
+ $('steps').innerHTML=[['Gasto em repouso',r.tmb,'#2f7556'],['Gasto total com atividade',r.get,'var(--deep)'],['Meta para '+OBJ[P.o],r.meta,'var(--tom)']].map(([n,v,c])=>
+  `<div class="st"><span>${n}</span><b>${Math.round(v).toLocaleString('pt-BR')} kcal</b><div class="bar"><i style="width:${(v/mx*100).toFixed(1)}%;background:${c}"></i></div></div>`).join('');
+ $('meta').textContent=r.meta.toLocaleString('pt-BR');
+ const imc=P.p/((P.h/100)**2);
+ const prot=+P.o===0?[1.2,1.6]:[1.6,2.2];
+ $('rsub').textContent=`IMC ${imc.toFixed(1).replace('.',',')}. Proteína sugerida: ${Math.round(P.p*prot[0])} a ${Math.round(P.p*prot[1])} g por dia.`+(r.lim?' A meta foi ajustada para não ficar abaixo do mínimo seguro.':'')+' Cálculo pela fórmula de Mifflin-St Jeor; é uma estimativa.';
+}
+$('sexo').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.prof.s=b.dataset.v;save();renderCalc()}});
+[['idade','a'],['peso','p'],['altura','h']].forEach(([id,k])=>$(id).addEventListener('input',e=>{S.prof[k]=+String(e.target.value).replace(',','.');save();renderCalc()}));
+[['ativ','f'],['obj','o']].forEach(([id,k])=>$(id).addEventListener('change',e=>{S.prof[k]=e.target.value;save();renderCalc()}));
+$('usar').addEventListener('click',()=>{const m=prof().meta;change(()=>S.kcal=m);toast('Meta de '+m.toLocaleString('pt-BR')+' kcal aplicada na dieta');location.hash='dieta'});
+let nfMeal=0,nfBack=null;
+function openNew(i,name){nfMeal=i;nfBack=document.activeElement;['nn','nk','np','nc','ng','nu','nug'].forEach(id=>$(id).value='');$('nn').value=name;$('nu').value='porção';$('nerr').textContent='';$('ov').hidden=false;$(name?'nk':'nn').focus()}
+function closeNew(){$('ov').hidden=true;nfBack?.focus?.()}
+$('ncan').addEventListener('click',closeNew);
+$('ov').addEventListener('click',e=>{if(e.target.id==='ov')closeNew()});
+$('ov').addEventListener('keydown',e=>{if(e.key==='Escape')closeNew()});
+$('nf').addEventListener('submit',e=>{e.preventDefault();
+ const num=id=>{const v=parseFloat(String($(id).value).replace(',','.'));return isFinite(v)&&v>=0?v:0};
+ const c={n:$('nn').value.trim().slice(0,60),k:num('nk'),p:num('np'),c:num('nc'),g:num('ng'),u:($('nu').value.trim()||'porção').slice(0,30),ug:num('nug')};
+ let err='';
+ if(!c.n)err='Dê um nome ao alimento.';else if(byName[c.n])err='Já existe um alimento com esse nome. Use outro nome.';else if(!(c.k>0&&c.k<=900))err='Informe as calorias em 100 g (entre 1 e 900).';else if(!(c.ug>0))err='Informe quantos gramas tem 1 medida caseira.';
+ if(err){$('nerr').textContent=err;return}
+ const i=nfMeal;change(()=>{S.custom.push(c);addF(c);S.meals[i].foods.push([c.n,1])});
+ $('ov').hidden=true;toast(c.n+' cadastrado');
+});
+const DOB=[['tr','Tricipital'],['ab','Abdominal'],['se','Subescapular'],['ax','Axilar média'],['cx','Coxa'],['pe','Torácica'],['si','Suprailíaca']];
+const CIR=[['cint','Cintura'],['quad','Quadril'],['braco','Braço relaxado'],['bracoc','Braço contraído'],['coxa','Coxa medial'],['pant','Panturrilha'],['abd','Abdômen'],['torax','Tórax']];
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+if(!Array.isArray(S.medidas))S.medidas=[];
+let M={d:today(),p:S.prof.p,h:S.prof.h,prot:'7',dob:{},cir:{}};
+const keysFor=(prot,sx)=>prot==='7'?DOB.map(x=>x[0]):(sx==='m'?['pe','ab','cx']:['tr','si','cx']);
+const useD=()=>keysFor(M.prot,S.prof.s);
+const band=(v,cuts,labels)=>{for(let i=0;i<cuts.length;i++)if(v<cuts[i])return labels[i];return labels[labels.length-1]};
+const RCQT={m:[[29,.83,.89,.95],[39,.84,.92,.97],[49,.88,.96,1.01],[59,.90,.97,1.03],[200,.91,.99,1.04]],f:[[29,.71,.78,.83],[39,.72,.79,.85],[49,.73,.80,.88],[59,.74,.82,.89],[200,.76,.84,.91]]};
+const CMB50={m:[[24,27.3],[34,27.9],[44,28.6],[54,28.1],[64,27.8],[200,26.8]],f:[[24,20.6],[34,21.2],[44,21.8],[54,22.0],[64,22.5],[200,22.5]]};
+function analyze(m){
+ const sx=m.s||S.prof.s,a=m.a||S.prof.a,h=m.h||S.prof.h,man=sx==='m',o={};
+ o.p=m.p;o.h=h;
+ if(m.p>0&&h>0){o.imc=m.p/((h/100)**2);o.imcC=band(o.imc,[18.5,25,30,35,40],['Baixo peso','Eutrofia','Sobrepeso','Obesid. 1','Obesid. 2','Obesid. 3'])}
+ if(m.cir.cint>0&&m.cir.quad>0){o.rcq=m.cir.cint/m.cir.quad;const r=RCQT[sx].find(x=>a<=x[0]);o.rcqC=band(+o.rcq.toFixed(2),[r[1],r[2],r[3]],['Baixo','Moderado','Alto','Muito alto'])}
+ if(m.cir.braco>0&&m.dob.tr>0){o.cmb=m.cir.braco-Math.PI*m.dob.tr/10;const ref=CMB50[sx].find(x=>a<=x[0])[1],ad=o.cmb/ref*100;o.cmbC=ad>=90?'Adequado':ad>=80?'Depleção leve':ad>=70?'Depleção moderada':'Depleção grave'}
+ const keys=keysFor(m.prot,sx);
+ if(keys.every(k=>m.dob[k]>0)&&m.p>0){
+  const X=keys.reduce((s,k)=>s+m.dob[k],0);
+  const D=m.prot==='7'?(man?1.112-0.00043499*X+0.00000055*X*X-0.00028826*a:1.097-0.00046971*X+0.00000056*X*X-0.00012828*a)
+   :(man?1.10938-0.0008267*X+0.0000016*X*X-0.0002574*a:1.0994921-0.0009929*X+0.0000023*X*X-0.0001392*a);
+  const bf=Math.max(2,Math.min(60,495/D-450));
+  Object.assign(o,{X,D,bf,mg:m.p*bf/100,mlg:m.p*(1-bf/100),res:m.p*(man?0.241:0.209),
+   bfC:man?band(bf,[6,15.05,25],['Muito baixa','Adequada','Elevada','Muito elevada']):band(bf,[9,23.05,32],['Muito baixa','Adequada','Elevada','Muito elevada'])});
+ }
+ return o;
+}
+function bodyComp(m){const o=analyze(m);return o.bf!=null?{X:o.X,bf:o.bf,mg:o.mg,mlg:o.mlg}:null}
+const fx=(v,n=1)=>(+v).toFixed(n).replace('.',',');
+function renderMedInputs(){
+ const u=useD();
+ $('md').value=M.d;$('mp').value=M.p||'';$('mh').value=M.h||'';$('mprot').value=M.prot;
+ $('mdob').innerHTML=DOB.filter(x=>u.includes(x[0])).map(([k,n])=>`<label>${n}<input type="number" inputmode="decimal" min="0" max="80" step="0.5" data-dob="${k}" id="dob-${k}" value="${M.dob[k]??''}"></label>`).join('');
+ $('mcir').innerHTML=CIR.map(([k,n])=>`<label>${n}<input type="number" inputmode="decimal" min="0" max="250" step="0.1" data-cir="${k}" id="cir-${k}" value="${M.cir[k]??''}"></label>`).join('');
+}
+const ROWS_A=[['Peso atual (kg)','p',1],['Altura atual (cm)','h',0],['Índice de Massa Corporal (kg/m²)','imc',1],['Classificação do IMC','imcC'],['Relação cintura/quadril (RCQ)','rcq',2],['Risco metabólico por RCQ','rcqC'],['Circ. muscular do braço (CMB) (cm)','cmb',1],['Classificação CMB','cmbC'],['Percentual de gordura (%)','bf',1],['Classif. do % de gordura','bfC'],['Massa de gordura (kg)','mg',1],['Massa residual (kg)','res',1],['Massa livre de gordura (kg)','mlg',1],['Somatório de dobras (mm)','X',1],['Densidade corporal (g/mL)','D',3]];
+function renderMed(){
+ const o=analyze(M),man=S.prof.s==='m';
+ let h='';
+ if(o.bf!=null){
+  h+=`<div class="meta"><b>${fx(o.bf)}%</b><span>de gordura · ${o.bfC.toLowerCase()}</span></div>
+  <div class="comp"><div style="flex:${o.bf};background:var(--tom)">${o.bf>=12?'Gordura':''}</div><div style="flex:${100-o.bf};background:var(--deep)">Massa livre de gordura</div></div>
+  <div class="kv"><div><span>Massa de gordura</span><b>${fx(o.mg)} kg</b></div><div><span>Massa livre de gordura</span><b>${fx(o.mlg)} kg</b></div>
+  <div><span>Massa residual</span><b>${fx(o.res)} kg</b></div><div><span>Densidade</span><b>${fx(o.D,3)}</b></div></div>`;
+ }else{
+  const falta=DOB.filter(x=>useD().includes(x[0])&&!(M.dob[x[0]]>0)).map(x=>x[1].toLowerCase());
+  h+=`<div class="meta"><b>–</b><span>% de gordura</span></div><div class="sub" style="font-size:15px;color:var(--mute)">${M.p>0?'Falta preencher a dobra: '+falta.join(', ')+'.':'Informe o peso e as dobras.'}</div>`;
+ }
+ const ex=[o.imc!=null&&`IMC ${fx(o.imc)} (${o.imcC})`,o.rcq!=null&&`RCQ ${fx(o.rcq,2)} (risco ${o.rcqC.toLowerCase()})`,o.cmb!=null&&`CMB ${fx(o.cmb)} cm (${o.cmbC.toLowerCase()})`].filter(Boolean);
+ if(ex.length)h+=`<div class="sub" style="font-size:14px;color:var(--mute)">${ex.join(' · ')}</div>`;
+ h+=`<div class="sub" style="font-size:13px;color:var(--mute)">${M.prot==='7'?'Jackson & Pollock 7 dobras':'Jackson & Pollock 3 dobras ('+(man?'torácica, abdominal e coxa':'tricipital, suprailíaca e coxa')+')'} e fórmula de Siri, para ${man?'homem':'mulher'} de ${S.prof.a} anos. Massa residual de Würch; CMB comparada ao percentil 50 de Frisancho; risco por RCQ pela tabela de Bray (idade e sexo). São estimativas: a precisão depende de quem mede.</div>`;
+ $('mres').innerHTML=h;
+ const H=S.medidas.slice().sort((a,b)=>a.d.localeCompare(b.d)),A=H.map(analyze);
+ if(!H.length){$('mhist').innerHTML='<p style="color:var(--mute);margin:0">Nenhuma medição salva ainda. Preencha os campos acima e toque em “Salvar medição”.</p>';return}
+ const dt=d=>{const [y,mo,dd]=d.split('-');return dd+'/'+mo+'/'+y};
+ const cell=(v,pv,n)=>{if(v==null)return '<td>–</td>';if(typeof v==='string')return `<td>${esc(v)}</td>`;let s=fx(v,n);if(pv!=null&&typeof pv==='number'){const d=+(v-pv).toFixed(n);if(d!==0)s+=` <small class="dl">${d>0?'↑':'↓'} (${d>0?'+':''}${fx(d,n)})</small>`}return `<td>${s}</td>`};
+ const head=`<thead><tr><th>Parâmetro</th>${H.map(m=>`<th>${esc(dt(m.d))}</th>`).join('')}</tr></thead>`;
+ const tA=ROWS_A.map(([n,k,dec])=>`<tr><th scope="row">${n}</th>${A.map((o,i)=>cell(o[k],i?A[i-1][k]:null,dec)).join('')}</tr>`).join('');
+ const tB=DOB.map(([k,n])=>[`Dobra ${n.toLowerCase()} (mm)`,m=>m.dob[k]]).concat(CIR.map(([k,n])=>[`Circunf. ${n.toLowerCase()} (cm)`,m=>m.cir[k]]))
+  .filter(([n,f])=>H.some(m=>f(m)>0))
+  .map(([n,f])=>`<tr><th scope="row">${n}</th>${H.map((m,i)=>cell(f(m)>0?f(m):null,i&&f(H[i-1])>0?f(H[i-1]):null,1)).join('')}</tr>`).join('');
+ const del=`<tr><th scope="row"></th>${H.map(m=>`<td><button data-del="${esc(m.d)}" aria-label="Apagar medição de ${esc(dt(m.d))}">Apagar</button></td>`).join('')}</tr>`;
+ $('mhist').innerHTML=`<div class="tt">Análises básicas</div><div class="scroll"><table class="hist cmp">${head}<tbody>${tA}</tbody></table></div><div class="tt">Medidas antropométricas</div><div class="scroll"><table class="hist cmp">${head}<tbody>${tB||'<tr><td>Sem medidas</td></tr>'}${del}</tbody></table></div>`;
+}
+const numv=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)&&x>0?x:undefined};
+$('medidas').addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.dob)M.dob[t.dataset.dob]=numv(t.value);else if(t.dataset.cir)M.cir[t.dataset.cir]=numv(t.value);else if(t.id==='mp')M.p=numv(t.value);else if(t.id==='mh')M.h=numv(t.value);else if(t.id==='md')M.d=t.value||today();else return;
+ renderMed()});
+$('mprot').addEventListener('change',e=>{M.prot=e.target.value;renderMedInputs();renderMed()});
+$('mclear').addEventListener('click',()=>{M={d:today(),p:S.prof.p,h:S.prof.h,prot:M.prot,dob:{},cir:{}};renderMedInputs();renderMed()});
+$('msave').addEventListener('click',()=>{
+ if(!(M.p>0))return toast('Informe o peso antes de salvar');
+ const u=useD(),rec={d:M.d,p:M.p,h:M.h||S.prof.h,s:S.prof.s,a:S.prof.a,prot:M.prot,dob:Object.fromEntries(Object.entries(M.dob).filter(([k,v])=>v>0&&u.includes(k))),cir:Object.fromEntries(Object.entries(M.cir).filter(([k,v])=>v>0))};
+ push();S.medidas=S.medidas.filter(m=>m.d!==rec.d);S.medidas.push(rec);S.prof.p=M.p;if(M.h>0)S.prof.h=M.h;save();renderCalc();renderMed();toast('Medição salva');
+});
+$('mhist').addEventListener('click',e=>{const b=e.target.closest('button[data-del]');if(!b)return;push();S.medidas=S.medidas.filter(m=>m.d!==b.dataset.del);save();renderMed();toast('Medição apagada')});
+
+function drawCharts(){
+ const box=$('mchart');if(!box||box.closest('[hidden]'))return;
+ const pts=S.medidas.slice().sort((a,b)=>a.d.localeCompare(b.d)).map(m=>({d:m.d,c:bodyComp(m)})).filter(x=>x.c);
+ if(!pts.length){box.innerHTML='<p style="color:var(--mute);margin:0">O gráfico aparece quando você salvar medições com as dobras preenchidas. Com duas ou mais, dá para ver a evolução.</p>';return}
+ const defs=[['bf','Percentual de gordura','%','var(--tom)',x=>x.c.bf],['mlg','Massa livre de gordura','kg','var(--deep)',x=>x.c.mlg]];
+ const dl=d=>{const [y,m,dd]=d.split('-');return dd+'/'+m+(pts.length>1&&pts[0].d.slice(0,4)!==pts[pts.length-1].d.slice(0,4)?'/'+y.slice(2):'')};
+ box.innerHTML=defs.map(([k,t,u])=>`<div class="ch"><h4><span>${t}</span><span><b id="cv-${k}"></b> <span class="chg" id="cc-${k}"></span></span></h4><svg id="cs-${k}" role="img" aria-label="${t} ao longo do tempo"></svg></div>`).join('');
+ defs.forEach(([k,t,u,col,f])=>{
+  const svg=$('cs-'+k),W=svg.clientWidth||340,H=190,pl=10,pr=10,pt=24,pb=26;
+  const v=pts.map(f),mn=Math.min(...v),mx=Math.max(...v),pad=Math.max((mx-mn)*0.25,k==='bf'?1:1.5);
+  const y0=mn-pad,y1=mx+pad;
+  const X=i=>pts.length===1?W/2:pl+16+i*(W-pl-pr-32)/(pts.length-1),Y=val=>pt+(1-(val-y0)/(y1-y0))*(H-pt-pb);
+  const line=v.map((val,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(val).toFixed(1)).join('');
+  const area=pts.length>1?line+`L${X(v.length-1).toFixed(1)} ${H-pb}L${X(0).toFixed(1)} ${H-pb}Z`:'';
+  const step=Math.ceil(pts.length/Math.max(1,Math.floor(W/70)));
+  svg.innerHTML=`<line x1="0" x2="${W}" y1="${H-pb}" y2="${H-pb}" stroke="var(--line)"/>`+
+   (area?`<path d="${area}" fill="${col}" opacity=".1"/><path d="${line}" fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round"/>`:'')+
+   v.map((val,i)=>{const show=i%step===0||i===v.length-1;return `<circle cx="${X(i)}" cy="${Y(val)}" r="5" fill="var(--card)" stroke="${col}" stroke-width="3"><title>${dl(pts[i].d)}: ${fx(val)} ${u}</title></circle>`+
+    (show?`<text x="${X(i)}" y="${Y(val)-11}" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">${fx(val)}</text><text x="${X(i)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mute)">${dl(pts[i].d)}</text>`:'')}).join('');
+  $('cv-'+k).textContent=fx(v[v.length-1])+' '+u;
+  if(v.length>1){const dlt=v[v.length-1]-v[0],good=k==='bf'?dlt<0:dlt>0;const c=$('cc-'+k);c.textContent=(dlt>0?'+':'')+fx(dlt)+' '+u+' desde '+dl(pts[0].d);c.style.color=Math.abs(dlt)<0.05?'':good?'#2f8a4f':'var(--tom-ink)'}
+ });
+}
+const chRO=new ResizeObserver(()=>drawCharts());chRO.observe($('mchart'));
+const _rm=renderMed;renderMed=function(){_rm();drawCharts()};
+const _rc=renderCalc;renderCalc=function(){_rc();if($('mres'))renderMed()};
+renderMedInputs();
+renderCalc();
+render();
+const ART={
+dieta:'<svg viewBox="0 0 300 140" preserveAspectRatio="xMidYMid slice"><rect width="300" height="140" fill="#e6f3d0"/><ellipse cx="150" cy="122" rx="92" ry="12" fill="#00000014"/><circle cx="150" cy="72" r="58" fill="#fff"/><circle cx="150" cy="72" r="44" fill="#f4f7f2"/><path d="M112 70a26 22 0 0 1 40-14l-4 32z" fill="#fff8e6" stroke="#ecdcb4"/><ellipse cx="170" cy="62" rx="20" ry="13" fill="#7a4a2a"/><path d="M128 92c10 6 34 8 46 0-4-10-40-10-46 0z" fill="#e9b04a"/><circle cx="182" cy="86" r="7" fill="#ff5a36"/><path d="M118 52c6-8 16-8 20-2" stroke="#3a8a46" stroke-width="5" stroke-linecap="round" fill="none"/><rect x="54" y="22" width="6" height="90" rx="3" fill="#12422f"/><rect x="240" y="22" width="6" height="90" rx="3" fill="#12422f"/></svg>',
+calorias:'<svg viewBox="0 0 300 140" preserveAspectRatio="xMidYMid slice"><rect width="300" height="140" fill="#ffe3d9"/><path d="M80 112a70 70 0 0 1 140 0" fill="none" stroke="#fff" stroke-width="22"/><path d="M80 112a70 70 0 0 1 112-56" fill="none" stroke="#ff5a36" stroke-width="22"/><circle cx="150" cy="112" r="10" fill="#12422f"/><path d="M150 112l34-46" stroke="#12422f" stroke-width="6" stroke-linecap="round"/><path d="M150 24c10 14 18 20 18 32a18 18 0 0 1-36 0c0-8 6-12 8-20 4 6 6 8 10 10z" fill="#ff8a3d" opacity=".9"/></svg>',
+medidas:'<svg viewBox="0 0 300 140" preserveAspectRatio="xMidYMid slice"><rect width="300" height="140" fill="#dcebf7"/><path d="M40 98c40-30 180-30 220 0v18c-40-30-180-30-220 0z" fill="#ffd84a" stroke="#d1a91a"/><g stroke="#8a6a00" stroke-width="2">'+Array.from({length:18},(_,i)=>{const x=52+i*11;return `<path d="M${x} ${86-Math.sin((x-40)/220*Math.PI)*12} v${i%2?6:10}"/>`}).join('')+'</g><rect x="124" y="18" width="52" height="66" rx="8" fill="#12422f"/><rect x="132" y="28" width="36" height="20" rx="4" fill="#d9f0a3"/><text x="150" y="43" text-anchor="middle" font-size="13" font-family="Outfit,sans-serif" font-weight="700" fill="#12422f">12 mm</text><path d="M136 84l-8 30M164 84l8 30" stroke="#12422f" stroke-width="6" stroke-linecap="round"/></svg>',
+fotos:'<svg viewBox="0 0 300 140" preserveAspectRatio="xMidYMid slice"><rect width="300" height="140" fill="#efe6f7"/><g transform="rotate(-8 100 74)"><rect x="62" y="26" width="76" height="96" rx="6" fill="#fff"/><rect x="70" y="34" width="60" height="64" fill="#c9b6e0"/><circle cx="100" cy="56" r="10" fill="#fff"/><path d="M84 98c2-18 30-18 32 0z" fill="#fff"/></g><g transform="rotate(6 200 74)"><rect x="162" y="26" width="76" height="96" rx="6" fill="#fff"/><rect x="170" y="34" width="60" height="64" fill="#b49bd3"/><circle cx="200" cy="56" r="10" fill="#fff"/><path d="M186 98c2-16 26-16 28 0z" fill="#fff"/></g><text x="100" y="116" text-anchor="middle" font-size="11" font-family="Inter,sans-serif" fill="#5b4a72" transform="rotate(-8 100 74)">Janeiro</text><text x="200" y="116" text-anchor="middle" font-size="11" font-family="Inter,sans-serif" fill="#5b4a72" transform="rotate(6 200 74)">Junho</text></svg>',
+receitas:'<svg viewBox="0 0 300 140" preserveAspectRatio="xMidYMid slice"><rect width="300" height="140" fill="#fff1c9"/><ellipse cx="150" cy="120" rx="80" ry="10" fill="#00000014"/><path d="M84 66h132v20a40 30 0 0 1-40 30h-52a40 30 0 0 1-40-30z" fill="#12422f"/><rect x="76" y="58" width="148" height="12" rx="6" fill="#1f5a40"/><path d="M216 70h30" stroke="#12422f" stroke-width="8" stroke-linecap="round"/><path d="M120 50c-6-10 6-14 0-26M150 50c-6-10 6-14 0-26M180 50c-6-10 6-14 0-26" stroke="#e0a72e" stroke-width="4" stroke-linecap="round" fill="none"/></svg>'};
+function renderHome(){
+ const R=calc(),T=R.reduce((a,r)=>a+r.kc,0);
+ const last=S.medidas.slice().sort((a,b)=>b.d.localeCompare(a.d))[0],lc=last&&bodyComp(last);
+ const now=new Date(),hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+ const nx=S.meals.slice().sort((a,b)=>a.t.localeCompare(b.t)).find(m=>m.t>=hm)||S.meals[0];
+ $('hsum').innerHTML=[[S.kcal.toLocaleString('pt-BR'),'kcal de meta'],[String(S.meals.length),'refeições'],[lc?fx(lc.bf)+'%':'–','de gordura']].map(([b,t])=>`<div><b>${b}</b><span>${t}</span></div>`).join('');
+ const ni=S.meals.indexOf(nx),nr=ni>=0?R[ni]:null;
+ $('hnext').innerHTML=nr?`<div class="nt"><span>Próxima refeição · ${esc(nx.t)}</span><span style="color:var(--mute)">${Math.round(nr.kc)} kcal</span></div><h2>${esc(nx.n)}</h2><ul>${nr.rows.slice(0,4).map(x=>`<li>${esc(x.f.n)}<span>${measure(x.f,x.g)} ou ${x.g} g</span></li>`).join('')||'<li>Nenhum alimento ainda</li>'}</ul><a href="#dieta">Ver dieta do dia</a>`:'<h2>Monte sua dieta</h2><a href="#dieta">Começar</a>';
+ const T2=[
+  ['dieta','Minha dieta','Refeições com os gramas e as medidas caseiras de cada alimento.',S.meals.length+' refeições · '+Math.round(T).toLocaleString('pt-BR')+' kcal'],
+  ['calorias','Descubra suas calorias','Quanto seu corpo gasta e a meta para o seu objetivo.','Meta sugerida: '+prof().meta.toLocaleString('pt-BR')+' kcal'],
+  ['medidas','Minhas medidas','Circunferências, dobras, % de gordura e massa livre de gordura.',S.medidas.length?S.medidas.length+' medição(ões) salvas':'Nenhuma medição ainda'],
+  ['fotos','Fotos por mês','Compare sua evolução com fotos separadas por mês.','Em breve'],
+  ['receitas','Dicas de receitas','Vídeos de receitas saudáveis com ingredientes e calorias.',RECS.length?RECS.length+' receita(s) em vídeo':'Vídeos de receitas']];
+ $('tiles').innerHTML=T2.map(([v,t,d,st])=>`<a class="tile" href="#${v}">${ART[v]}<div><h2>${t}</h2><p>${d}</p><small>${st}</small></div></a>`).join('');
+ const mn=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+ $('months').innerHTML=Array.from({length:6},(_,i)=>{const d=new Date(now.getFullYear(),now.getMonth()-5+i,1);return `<div>${mn[d.getMonth()]}<br>${d.getFullYear()}</div>`}).join('');
+}
+const VIEWS=['inicio','dieta','calorias','medidas','fotos','receitas','admin'];
+function route(){
+ const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'inicio';
+ if(v==='admin'&&!IS_ADMIN)return void(location.hash='inicio');
+ document.querySelectorAll('[data-view]').forEach(el=>el.hidden=el.dataset.view!==v);
+ document.querySelectorAll('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v)||a.getAttribute('href')==='#'+v&&a.setAttribute('aria-current','page'));
+ document.querySelectorAll('.tabs a[aria-current]').forEach(a=>a.setAttribute('aria-current','page'));
+ if(v==='inicio')renderHome();
+ if(v==='admin'&&IS_ADMIN&&SB)loadClients();
+ window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+// ===== Supabase: login Google, dados na nuvem, administração e receitas =====
+const CFG=window.NG_CONFIG||{};
+const SB=(window.supabase&&CFG.supabaseUrl&&CFG.supabaseKey)?window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey):null;
+let ME=null,IS_ADMIN=false,TARGET=null,TARGET_NAME='',OWN=null,saveT=null,RECS=[],canPost=false;
+const normS=x=>{const d=sample();if(!x||!Array.isArray(x.meals))x=d;if(!x.prof)x.prof={...P0};if(!Array.isArray(x.custom))x.custom=[];if(!Array.isArray(x.medidas))x.medidas=[];if(!x.kcal)x.kcal=2000;if(!x.dist)x.dist='padrao';x.custom.forEach(addF);x.meals.forEach(m=>{m.foods=(m.foods||[]).filter(f=>byName[f[0]])});return x};
+function refreshAll(){hist=[];M={d:today(),p:S.prof.p,h:S.prof.h,prot:'7',dob:{},cir:{}};renderMedInputs();renderCalc();render();route()}
+let PEND=null;
+async function flushSave(){clearTimeout(saveT);if(!PEND)return;const {id,data}=PEND;PEND=null;const {error}=await SB.from('user_state').upsert({user_id:id,data,atualizado_em:new Date().toISOString(),atualizado_por:ME.email});if(error)toast('Não consegui salvar na nuvem: '+error.message)}
+remoteSave=()=>{if(!SB||!ME||!TARGET)return;if(PEND&&PEND.id!==TARGET)flushSave();PEND={id:TARGET,data:JSON.parse(JSON.stringify(S))};clearTimeout(saveT);saveT=setTimeout(flushSave,800)};
+addEventListener('pagehide',()=>{if(PEND)flushSave()});
+async function loadState(uid){const {data,error}=await SB.from('user_state').select('data').eq('user_id',uid).maybeSingle();if(error)throw error;return data?data.data:null}
+async function afterLogin(session){
+ ME=session.user;TARGET=ME.id;$('login').hidden=true;
+ $('who').textContent=(ME.user_metadata&&(ME.user_metadata.full_name||ME.user_metadata.name))||ME.email;$('acct').hidden=false;
+ try{const {data}=await SB.rpc('is_admin');IS_ADMIN=!!data}catch(e){IS_ADMIN=false}
+ $('tab-admin').hidden=!IS_ADMIN;document.querySelector('.tabs').classList.toggle('six',IS_ADMIN);
+ try{const remote=await loadState(ME.id);
+  if(remote){LOCAL_ON=true;S=normS(remote);save()}else{LOCAL_ON=true;S=normS(S);save()}
+ }catch(e){toast('Não consegui carregar seus dados: '+e.message)}
+ OWN=null;refreshAll();loadRecs();
+}
+function showLogin(){$('login').hidden=false;$('acct').hidden=true}
+if(SB){
+ LOCAL_ON=false;
+ SB.auth.getSession().then(({data})=>{if(data.session)afterLogin(data.session);else showLogin()});
+ SB.auth.onAuthStateChange((ev,session)=>{if(ev==='SIGNED_IN'&&session&&(!ME||ME.id!==session.user.id))afterLogin(session);if(ev==='SIGNED_OUT'){ME=null;showLogin()}});
+ $('glogin').addEventListener('click',async()=>{const {error}=await SB.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)$('lerr').textContent=error.message});
+ $('logout').addEventListener('click',async()=>{await SB.auth.signOut();location.hash='inicio'});
+}else{
+ $('demo').hidden=false;
+}
+// ---- Administração ----
+let CLIENTS=[];
+async function loadClients(){
+ const box=$('clist');box.innerHTML='<p class="rmsg">Carregando clientes…</p>';
+ const [p,u]=await Promise.all([SB.from('profiles').select('id,email,nome,criado_em').order('criado_em',{ascending:false}),SB.from('user_state').select('user_id,data,atualizado_em,atualizado_por')]);
+ if(p.error||u.error){box.innerHTML='';box.textContent='Não consegui carregar: '+(p.error||u.error).message;return}
+ const st=Object.fromEntries(u.data.map(r=>[r.user_id,r]));
+ CLIENTS=p.data.map(c=>({...c,st:st[c.id]}));renderClients();
+}
+function renderClients(){
+ const q=norm($('csearch').value.trim());
+ const L=CLIENTS.filter(c=>!q||norm((c.nome||'')+' '+(c.email||'')).includes(q));
+ $('ccount').textContent=CLIENTS.length+' pessoa(s) cadastrada(s)';
+ $('clist').innerHTML=L.length?L.map(c=>{const d=c.st&&c.st.data||{};const ms=Array.isArray(d.medidas)?d.medidas.slice().sort((a,b)=>b.d.localeCompare(a.d)):[];const lc=ms[0]&&bodyComp(ms[0]);
+  const up=c.st?new Date(c.st.atualizado_em).toLocaleDateString('pt-BR'):'nunca';
+  return `<article class="cl"><div><h3>${esc(c.nome||'Sem nome')}</h3><p>${esc(c.email||'')}</p><p>${d.kcal?esc(d.kcal)+' kcal · ':''}${ms.length} medição(ões)${lc?' · '+fx(lc.bf)+'% de gordura':''} · atualizado ${esc(up)}</p></div><button class="btn" data-open="${esc(c.id)}">Abrir</button></article>`}).join(''):'<p class="rmsg">Nenhum cliente encontrado.</p>';
+}
+async function openClient(id){
+ const c=CLIENTS.find(x=>x.id===id);if(!c)return;
+ try{await flushSave();const remote=await loadState(id);OWN=OWN||JSON.parse(JSON.stringify(S));LOCAL_ON=false;TARGET=id;TARGET_NAME=c.nome||c.email;S=normS(remote||sample());
+  $('cbanner').hidden=false;$('cbname').textContent=TARGET_NAME;refreshAll();location.hash='dieta';toast('Abrindo '+TARGET_NAME)}catch(e){toast('Não consegui abrir: '+e.message)}
+}
+async function backToMe(){if(!OWN)return;await flushSave();TARGET=ME.id;S=normS(OWN);OWN=null;LOCAL_ON=true;$('cbanner').hidden=true;refreshAll();location.hash='admin'}
+if(SB){
+ $('csearch').addEventListener('input',renderClients);
+ $('clist').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openClient(b.dataset.open)});
+ $('cback').addEventListener('click',backToMe);
+ $('creload').addEventListener('click',loadClients);
+}
+// ---- Receitas ----
+const rmsg=t=>{const l=$('rlist');l.innerHTML='';const p=document.createElement('p');p.className='rmsg';p.textContent=t;l.append(p)};
+function linkName(u){try{const h=new URL(u).hostname;return /youtu/.test(h)?'YouTube':/instagram/.test(h)?'Instagram':/tiktok/.test(h)?'TikTok':h.replace(/^www\./,'')}catch(e){return 'o site'}}
+const play='<svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="27" fill="#ff5a36"/><path d="M22 17l18 11-18 11z" fill="#fff"/></svg>';
+function renderRecs(){
+ if(!RECS.length)return rmsg(canPost?'Nenhuma receita ainda. Publique a primeira usando o formulário acima.':'Nenhuma receita publicada ainda. Volte em breve!');
+ $('rlist').innerHTML=RECS.map(d=>{let media='';const u=typeof d.video_url==='string'&&d.video_url.startsWith('https://')?d.video_url:'';
+  if(u&&d.video_path)media=`<video controls preload="metadata" playsinline src="${esc(u)}"></video>`;
+  else if(u)media=`<a class="lk" href="${esc(u)}" target="_blank" rel="noopener">${play}Assistir no ${esc(linkName(u))}</a>`;
+  const kc=+d.kcal>0?`${Math.round(+d.kcal)} kcal por porção`+(+d.porcoes>0?` · rende ${Math.round(+d.porcoes)}`:''):(+d.porcoes>0?`Rende ${Math.round(+d.porcoes)} porções`:'');
+  return `<article class="rc">${media}<div class="bd"><h3>${esc(d.titulo||'Receita')}</h3>${kc?`<div class="kc2">${kc}</div>`:''}${d.texto?`<details><summary>Ingredientes e preparo</summary><pre>${esc(d.texto)}</pre></details>`:''}${canPost?`<button class="del" data-rdel="${esc(d.id)}">Apagar receita</button>`:''}</div></article>`}).join('');
+}
+async function loadRecs(){
+ if(!SB){rmsg('As receitas aparecem quando o app está ligado ao banco de dados.');return}
+ canPost=IS_ADMIN;$('rform').hidden=!canPost;
+ const {data,error}=await SB.from('receitas').select('*').order('criado_em',{ascending:false});
+ if(error)return rmsg('Não consegui carregar as receitas.');RECS=data;renderRecs();if(!$('tiles').closest('[hidden]'))renderHome();
+}
+$('rform').addEventListener('submit',async e=>{e.preventDefault();if(!SB)return;
+ const t=$('rtit').value.trim(),f=$('rfile').files[0],l=$('rlink').value.trim(),err=$('rerr');err.textContent='';
+ if(!t)return err.textContent='Dê um nome para a receita.';
+ if(!f&&!l)return err.textContent='Escolha um vídeo ou cole o link dele.';
+ if(!f&&!l.startsWith('https://'))return err.textContent='O link precisa começar com https://';
+ if(f&&f.size>50*1024*1024)return err.textContent='O vídeo passa de 50 MB. Use um vídeo mais curto ou cole o link do YouTube ou Instagram.';
+ const b=$('rpub');b.disabled=true;b.textContent=f?'Enviando vídeo…':'Publicando…';
+ try{
+  let video_url=l,video_path=null;
+  if(f){video_path=Date.now()+'-'+f.name.normalize('NFD').replace(/[^\w.-]+/g,'_').slice(-60);const up=await SB.storage.from('receitas').upload(video_path,f,{contentType:f.type});if(up.error)throw up.error;video_url=SB.storage.from('receitas').getPublicUrl(video_path).data.publicUrl}
+  const n=id=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:null};
+  const {error}=await SB.from('receitas').insert({titulo:t.slice(0,80),kcal:n('rkc'),porcoes:n('rpor'),texto:$('rtxt').value.trim().slice(0,4000),video_url,video_path});if(error)throw error;
+  $('rform').reset();toast('Receita publicada');loadRecs();
+ }catch(x){err.textContent='Não consegui publicar: '+(x&&x.message?x.message:'tente de novo.')}
+ b.disabled=false;b.textContent='Publicar receita';
+});
+$('rlist').addEventListener('click',async e=>{const b=e.target.closest('[data-rdel]');if(!b||!SB)return;
+ if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Toque de novo para apagar';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='Apagar receita'}},4000);return}
+ const r=RECS.find(x=>x.id===b.dataset.rdel);
+ const {error}=await SB.from('receitas').delete().eq('id',b.dataset.rdel);if(error)return toast('Não consegui apagar');
+ if(r&&r.video_path)SB.storage.from('receitas').remove([r.video_path]);toast('Receita apagada');loadRecs();
+});
+if(!SB)loadRecs();
+
+route();
+}
+</script>
+</body>
+</html>
