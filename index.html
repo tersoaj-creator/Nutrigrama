@@ -387,7 +387,8 @@ header{padding-block:12px}
     <div class="macro" id="macros"></div>
     <div class="meals-bar" id="mbar" aria-label="Calorias por refeição"></div>
     <div class="acts">
-     <button class="btn" id="copy">Copiar a dieta</button>
+     <button class="btn" id="pdfdiet" type="button">Gerar PDF da dieta</button>
+     <button class="btn ghost" id="copy">Copiar a dieta</button>
      <button class="btn ghost" id="undo">Desfazer</button>
      <button class="btn ghost" id="reset">Recomeçar exemplo</button>
     </div>
@@ -482,6 +483,7 @@ header{padding-block:12px}
   <div class="charts" id="mchart"></div>
   <h3>Histórico</h3>
   <div id="mhist"></div>
+  <div class="acts" style="margin-top:14px"><button class="btn" id="pdfmed" type="button">Gerar PDF da avaliação</button></div>
  </div>
 </section>
 <div class="ov" id="ov" hidden><form class="dlg" id="nf" role="dialog" aria-modal="true" aria-labelledby="nft" novalidate>
@@ -969,6 +971,91 @@ $('palov').addEventListener('click',e=>{if(e.target.id==='palov')$('palov').hidd
 $('palov').addEventListener('keydown',e=>{if(e.key==='Escape')$('palov').hidden=true});
 const _rcT=renderCalc;renderCalc=function(){_rcT();aplicaTema()};
 aplicaTema();
+
+// ===== PDF (gerador próprio, sem bibliotecas) =====
+function makePDF(title){
+ const W=595,H=842,X0=40,XW=W-80;const pages=[];let c='',y=0,pn=0;
+ const hex=v=>{v=(v||'').trim();const m=/^#?([0-9a-f]{6})$/i.exec(v);if(!m)return[0.07,0.26,0.18];const n=parseInt(m[1],16);return[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]};
+ const cs=getComputedStyle(document.documentElement);const DEEP=hex(cs.getPropertyValue('--deep')||'#12422f'),TOM=hex(cs.getPropertyValue('--tom')||'#ff5a36');
+ const MAP={'•':149,'–':150,'—':151,'“':147,'”':148,'‘':145,'’':146,'…':133,'€':128};
+ const enc=t=>String(t??'').replace(/↑/g,'+').replace(/↓/g,'-').replace(/≥/g,'>=').replace(/≤/g,'<=').replace(/[²]/g,'²').replace(/./gu,ch=>{const k=ch.charCodeAt(0);if(ch.length===1&&k<256)return ch;return MAP[ch]?String.fromCharCode(MAP[ch]):'?'});
+ const esc=t=>enc(t).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+ const cw=ch=>/[il.,:;'|!ïíìj ]/.test(ch)?.28:/[ftrI()\-]/.test(ch)?.36:/[mwMW%@]/.test(ch)?.85:/[A-Z]/.test(ch)?.68:/[0-9]/.test(ch)?.556:.52;
+ const tw=(t,sz,b)=>[...enc(t)].reduce((a,ch)=>a+cw(ch),0)*sz*(b?1.08:1);
+ const fit=(t,sz,w)=>{t=String(t??'');if(tw(t,sz)<=w)return t;while(t.length>1&&tw(t+'…',sz)>w)t=t.slice(0,-1);return t+'…'};
+ const col=a=>a.map(v=>v.toFixed(3)).join(' ');
+ const D={
+  rect(x,yy,w,h,rgb){c+=`${col(rgb)} rg ${x} ${H-yy-h} ${w} ${h} re f\n`},
+  line(x1,yy,x2,rgb=[.85,.87,.86]){c+=`${col(rgb)} RG 0.6 w ${x1} ${H-yy} m ${x2} ${H-yy} l S\n`},
+  text(x,yy,t,sz=10,b=false,rgb=[.12,.14,.13],al='l',w=0){if(w)t=fit(t,sz,w);let xx=x;if(al==='r')xx=x-tw(t,sz,b);else if(al==='c')xx=x-tw(t,sz,b)/2;c+=`BT ${col(rgb)} rg /${b?'F2':'F1'} ${sz} Tf ${xx.toFixed(1)} ${(H-yy).toFixed(1)} Td (${esc(t)}) Tj ET\n`},
+  wrap(t,sz,w){const out=[];let ln='';for(const wd of String(t).split(/\s+/)){const tt=ln?ln+' '+wd:wd;if(tw(tt,sz)>w&&ln){out.push(ln);ln=wd}else ln=tt}if(ln)out.push(ln);return out},
+  page(){if(c)pages.push(c);c='';pn++;D.rect(0,0,W,64,DEEP);D.text(X0,30,'DietApp',18,true,[1,1,1]);D.text(X0,48,title,10,false,[.85,.92,.88]);D.text(W-X0,30,new Date().toLocaleDateString('pt-BR'),10,false,[1,1,1],'r');
+   D.text(X0,H-22,'Gerado pelo DietApp. Ferramenta de cálculo: não substitui a orientação individual de um nutricionista.',7.5,false,[.45,.48,.46]);D.text(W-X0,H-22,'pág. '+pn,7.5,false,[.45,.48,.46],'r');y=88},
+  need(h){if(y+h>H-40)D.page()},
+  get y(){return y},set y(v){y=v},
+  h2(t){D.need(34);y+=8;D.text(X0,y+12,t,13,true,DEEP);y+=22},
+  p(t,sz=9.5,rgb=[.3,.33,.31]){for(const l of D.wrap(t,sz,XW)){D.need(14);D.text(X0,y+10,l,sz,false,rgb);y+=13}},
+  band(t,r){D.y+=6;D.need(80);D.rect(X0,y,XW,22,[.94,.96,.95]);D.rect(X0,y,4,22,TOM);D.text(X0+12,y+15,t,10.5,true,DEEP,'l',XW-120);if(r)D.text(X0+XW-8,y+15,r,10,true,DEEP,'r');y+=26},
+  table(cols,head,rows){ // cols: [{w,al}]
+   const tot=cols.reduce((a,x)=>a+x.w,0),k=XW/tot,ws=cols.map(x=>x.w*k);
+   const hdr=()=>{D.rect(X0,y,XW,18,DEEP);let x=X0;head.forEach((h,i)=>{const al=cols[i].al||'l';D.text(al==='r'?x+ws[i]-5:x+5,y+12.5,h,8.5,true,[1,1,1],al,ws[i]-8);x+=ws[i]});y+=18};
+   D.need(40);hdr();
+   rows.forEach((r,ri)=>{if(y+17>H-40){D.page();hdr()}if(ri%2)D.rect(X0,y,XW,17,[.97,.98,.975]);let x=X0;r.forEach((v,i)=>{const al=cols[i].al||'l',b=cols[i].b;D.text(al==='r'?x+ws[i]-5:x+5,y+12,v,8.8,!!b,[.12,.14,.13],al,ws[i]-8);x+=ws[i]});y+=17});
+   D.line(X0,y,X0+XW);y+=8},
+  build(){if(c)pages.push(c);
+   const objs=['<< /Type /Catalog /Pages 2 0 R >>',null,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];
+   const kids=[];pages.forEach(pc=>{const ci=objs.length+2;objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${ci} 0 R >>`);kids.push(objs.length+' 0 R');objs.push(`<< /Length ${pc.length} >>\nstream\n${pc}endstream`)});
+   objs[1]=`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${kids.length} >>`;
+   let out='%PDF-1.4\n%\xe2\xe3\xcf\xd3\n';const off=[];objs.forEach((o,i)=>{off.push(out.length);out+=`${i+1} 0 obj\n${o}\nendobj\n`});
+   const xr=out.length;out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+   const u=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u[i]=out.charCodeAt(i)&255;return u}
+ };
+ D.page();return D;
+}
+async function sendPDF(bytes,name){
+ const blob=new Blob([bytes],{type:'application/pdf'});
+ try{const f=new File([blob],name,{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name.replace('.pdf','')});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);toast('PDF gerado: '+name)}catch(e){toast('Não consegui gerar o PDF neste navegador')}
+}
+function pdfWho(){try{if(typeof TARGET_NAME!=='undefined'&&TARGET&&ME&&TARGET!==ME.id)return TARGET_NAME;if(typeof ME!=='undefined'&&ME)return(ME.user_metadata&&ME.user_metadata.full_name)||ME.email||''}catch(e){}return''}
+const hoje=()=>new Date().toISOString().slice(0,10);
+function pdfDieta(){
+ const R=calc(),D=makePDF('Plano alimentar'),pf=S.prof||{},kg=+pf.p||0,who=pdfWho();
+ const T=R.reduce((a,r)=>({kc:a.kc+r.kc,p:a.p+r.p,c:a.c+r.c,g:a.g+r.g}),{kc:0,p:0,c:0,g:0});
+ if(who)D.h2(who);
+ D.p(`Meta do dia: ${S.kcal} kcal em ${S.meals.length} refeições. Total calculado: ${Math.round(T.kc)} kcal.`,10,[.12,.14,.13]);
+ D.table([{w:3},{w:2,al:'r'},{w:2,al:'r'},{w:2,al:'r'}],['Macronutriente','Gramas no dia','g por kg de peso','% das calorias'],[['Proteína',T.p,4],['Carboidrato',T.c,4],['Gordura',T.g,9]].map(([n,g,f])=>[n,Math.round(g)+' g',kg?fx(g/kg)+' g/kg':'–',T.kc?Math.round(g*f/T.kc*100)+'%':'–']));
+ if(kg)D.p(`Água recomendada: cerca de ${fx(kg*35/1000)} litros por dia (35 ml por kg de peso), ou ${Math.ceil(kg*35/250)} copos de 250 ml.`);
+ R.forEach((r,i)=>{const m=S.meals[i];D.band(`${m.t||''}  ${m.n}`,Math.round(r.kc)+' kcal');
+  D.table([{w:5,b:1},{w:5},{w:1.6,al:'r'},{w:1.6,al:'r'}],['Alimento','Medida caseira','Gramas','kcal'],r.rows.map(x=>[x.f.n,measure(x.f,x.g),x.g+' g',Math.round(x.kc)]));
+  D.p(`Proteína ${Math.round(r.p)} g · Carboidrato ${Math.round(r.c)} g · Gordura ${Math.round(r.g)} g`,8.5);D.y+=4});
+ D.y+=6;D.p('As trocas podem ser feitas por alimentos do mesmo grupo, na quantidade indicada no app, mantendo as calorias.',8.5);
+ return sendPDF(D.build(),'dieta-'+hoje()+'.pdf');
+}
+function pdfAvaliacao(){
+ let H=S.medidas.slice().sort((a,b)=>a.d.localeCompare(b.d));
+ if(!H.length&&M.p>0)H=[JSON.parse(JSON.stringify(M))];
+ if(!H.length){toast('Salve pelo menos uma medição para gerar o PDF');return}
+ H=H.slice(-4);const A=H.map(analyze),pf=S.prof||{},who=pdfWho(),D=makePDF('Avaliação física');
+ const dt=d=>{const [y,mo,dd]=(d||hoje()).split('-');return dd+'/'+mo+'/'+y};
+ if(who)D.h2(who);
+ const L=H[H.length-1],sx=L.s||pf.s;D.p(`${sx==='f'?'Mulher':'Homem'} · ${L.a||pf.a} anos · ${L.h||pf.h} cm · ${H.length>1?H.length+' avaliações comparadas':'avaliação de '+dt(L.d)}`,10,[.12,.14,.13]);
+ const la=A[A.length-1];
+ if(la.bf!=null){D.y+=6;D.need(60);const x0=40,w=515;D.rect(x0,D.y,w*la.bf/100,20,[1,.35,.21]);D.rect(x0+w*la.bf/100,D.y,w*(1-la.bf/100),20,[.07,.26,.18]);D.text(x0+6,D.y+14,fx(la.bf)+'% gordura',9,true,[1,1,1]);D.text(x0+w-6,D.y+14,'Massa livre de gordura '+fx(la.mlg)+' kg',9,true,[1,1,1],'r');D.y+=30}
+ const cols=[{w:4.2,b:1},...H.map(()=>({w:2,al:'r'}))],head=['Parâmetro',...H.map(m=>dt(m.d))];
+ const cell=(v,pv,n)=>{if(v==null)return'–';if(typeof v==='string')return v;let s=fx(v,n);if(pv!=null&&typeof pv==='number'){const d=+(v-pv).toFixed(n);if(d!==0)s+=` (${d>0?'+':''}${fx(d,n)})`}return s};
+ D.band('Análises básicas');
+ D.table(cols,head,ROWS_A.map(([nm,k,n])=>[nm,...A.map((o,i)=>cell(o[k],i?A[i-1][k]:null,n))]));
+ const cir=CIR.filter(([k])=>H.some(m=>m.cir&&m.cir[k]>0)),dob=DOB.filter(([k])=>H.some(m=>m.dob&&m.dob[k]>0));
+ if(cir.length){D.band('Circunferências (cm)');D.table(cols,head,cir.map(([k,nm])=>[nm,...H.map((m,i)=>cell(m.cir[k]>0?+m.cir[k]:null,i&&H[i-1].cir[k]>0?+H[i-1].cir[k]:null,1))]))}
+ if(dob.length){D.band('Dobras cutâneas (mm)');D.table(cols,head,dob.map(([k,nm])=>[nm,...H.map((m,i)=>cell(m.dob[k]>0?+m.dob[k]:null,i&&H[i-1].dob[k]>0?+H[i-1].dob[k]:null,1))]))}
+ const cmp=Object.keys(PROTS).map(k=>[k,L.p>0?densBF(k,L.dob,sx,L.a||pf.a,L.p,L.h||pf.h):null]).filter(x=>x[1]);
+ if(cmp.length>1){D.band('Comparação dos protocolos ('+dt(L.d)+')');D.table([{w:5,b:1},{w:2,al:'r'},{w:3,al:'r'}],['Protocolo','% gordura','Massa livre de gordura'],cmp.map(([k,r])=>[PROTS[k]+(k===L.prot?' (usado)':''),fx(r.bf)+'%',fx(L.p*(1-r.bf/100))+' kg']))}
+ D.p('Entre parênteses, a diferença em relação à avaliação anterior. Percentual de gordura pela fórmula de Siri (exceto Faulkner); massa residual de Würch; CMB comparada ao percentil 50 de Frisancho; risco por RCQ pela tabela de Bray.',8);
+ return sendPDF(D.build(),'avaliacao-'+(L.d||hoje())+'.pdf');
+}
+$('pdfdiet').addEventListener('click',()=>pdfDieta());
+$('pdfmed').addEventListener('click',()=>pdfAvaliacao());
 
 renderMedInputs();renderCalc();
 render();
