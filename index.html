@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#12422f">
-<title>NutriGrama</title>
-<meta name="claude:search" content="NutriGrama é um app de dieta em português, com menu de abas embaixo como num celular: Início, Dieta, Calorias, Medidas e Receitas. A pessoa informa as calorias e os alimentos de cada refeição, e o app calcula gramas e medidas caseiras pela tabela TACO, com trocas equivalentes; também estima as calorias do dia e o percentual de gordura por dobras cutâneas.">
+<title>DietApp</title>
+<meta name="claude:search" content="DietApp é um app de dieta em português, com menu de abas embaixo como num celular: Início, Dieta, Calorias, Medidas e Receitas. A pessoa informa as calorias e os alimentos de cada refeição, e o app calcula gramas e medidas caseiras pela tabela TACO, com trocas equivalentes; também estima as calorias do dia e o percentual de gordura por dobras cutâneas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -312,7 +312,7 @@ header{padding-block:12px}
 <header>
  <div class="wrap">
   <div class="top">
-   <div class="logo"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#fff"/><circle cx="17" cy="17" r="10" fill="none" stroke="#d9f0a3" stroke-width="3"/><path d="M17 7a10 10 0 0 1 10 10H17z" fill="#ff5a36"/></svg>NutriGrama</div>
+   <div class="logo"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#fff"/><circle cx="17" cy="17" r="10" fill="none" stroke="#d9f0a3" stroke-width="3"/><path d="M17 7a10 10 0 0 1 10 10H17z" fill="#ff5a36"/></svg>DietApp</div>
    <button class="pal" id="palbtn" type="button" aria-label="Cores do app"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7.5" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></button><span class="tag" id="demo" hidden>Modo demonstração (sem login)</span><div class="acct" id="acct" hidden><span id="who"></span><button id="logout" type="button">Sair</button></div>
   </div>
  </div>
@@ -320,7 +320,7 @@ header{padding-block:12px}
 <div class="login" id="login" hidden>
  <div class="lbox">
   <svg width="64" height="64" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#fff"/><circle cx="17" cy="17" r="10" fill="none" stroke="#d9f0a3" stroke-width="3"/><path d="M17 7a10 10 0 0 1 10 10H17z" fill="#ff5a36"/></svg>
-  <h1>NutriGrama</h1>
+  <h1>DietApp</h1>
   <p>Sua dieta calculada grama a grama, suas medidas e receitas em um só lugar.</p>
   <button class="gbtn" id="glogin" type="button"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Entrar com Google</button>
   <div class="err" id="lerr"></div>
@@ -330,7 +330,7 @@ header{padding-block:12px}
 <div class="cbanner" id="cbanner" hidden>Você está vendo a conta de <b id="cbname"></b><button id="cback" type="button">Voltar para minha conta</button></div>
 <section class="soon" data-view="admin" aria-labelledby="adt"><div class="wrap">
  <h2 id="adt">Administração</h2>
- <p>Clientes que entraram no NutriGrama. Toque em Abrir para ver e ajustar a dieta e as medidas da pessoa; as mudanças ficam salvas na conta dela.</p>
+ <p>Clientes que entraram no DietApp. Toque em Abrir para ver e ajustar a dieta e as medidas da pessoa; as mudanças ficam salvas na conta dela.</p>
  <div class="acts" style="align-items:center"><input id="csearch" type="search" placeholder="Buscar por nome ou e-mail" aria-label="Buscar cliente" style="flex:1;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px"><button class="btn ghost" id="creload" type="button">Atualizar</button></div>
  <p class="rmsg" id="ccount" style="margin-top:10px"></p>
  <div id="clist" class="clist"></div>
@@ -349,7 +349,7 @@ header{padding-block:12px}
 </div></section>
 <section class="soon" data-view="receitas" aria-labelledby="rt"><div class="wrap">
  <h2 id="rt">Dicas de receitas</h2>
- <p>Vídeos de receitas saudáveis com ingredientes e calorias. Todo mundo que abrir o NutriGrama vê estas receitas.</p>
+ <p>Vídeos de receitas saudáveis com ingredientes e calorias. Todo mundo que abrir o DietApp vê estas receitas.</p>
  <form class="rform" id="rform" hidden novalidate>
   <h3>Publicar receita em vídeo</h3>
   <div class="cf">
@@ -369,7 +369,7 @@ header{padding-block:12px}
   <div class="hero">
    <section class="set" aria-label="Configuração da dieta">
     <h1>Monte sua dieta pelas calorias do dia</h1>
-    <p>Escolha as calorias e as refeições, adicione o que você vai comer e o NutriGrama calcula a quantidade de cada alimento.</p>
+    <p>Escolha as calorias e as refeições, adicione o que você vai comer e o DietApp calcula a quantidade de cada alimento.</p>
     <div class="row">
      <label class="f">Calorias por dia (kcal)<input id="kcal" type="number" inputmode="numeric" min="800" max="6000" step="50"></label>
      <label class="f">Refeições por dia<select id="nmeals"></select></label>
@@ -398,7 +398,7 @@ header{padding-block:12px}
 <section class="calc" data-view="calorias" aria-labelledby="ct">
  <div class="wrap">
   <h2 id="ct">Descubra suas calorias</h2>
-  <p>Informe seus dados e o objetivo. O NutriGrama estima quanto seu corpo gasta por dia e sugere a meta de calorias da dieta.</p>
+  <p>Informe seus dados e o objetivo. O DietApp estima quanto seu corpo gasta por dia e sugere a meta de calorias da dieta.</p>
   <div class="cg">
    <div class="cf">
     <div class="w2" style="display:grid;gap:6px;font-size:14px;color:var(--mute)"><span id="sxl">Sexo</span><div class="seg" id="sexo" role="group" aria-labelledby="sxl"><button type="button" data-v="f">Feminino</button><button type="button" data-v="m">Masculino</button></div></div>
@@ -450,7 +450,7 @@ header{padding-block:12px}
    <label class="sw2"><input type="checkbox" id="lagua"> Lembrar de beber água</label>
    <div class="row2"><label class="f2">A cada<select id="lint"><option value="60">1 hora</option><option value="90">1 h 30</option><option value="120">2 horas</option><option value="180">3 horas</option></select></label><label class="f2">Das<input type="time" id="lini"></label><label class="f2">Até<input type="time" id="lfim"></label></div>
    <button class="btn ghost" id="lperm" type="button">Permitir notificações no celular</button>
-   <p class="hint" id="lnote">Os lembretes aparecem enquanto o NutriGrama estiver aberto. Permita as notificações para receber o aviso mesmo em outra aba.</p>
+   <p class="hint" id="lnote">Os lembretes aparecem enquanto o DietApp estiver aberto. Permita as notificações para receber o aviso mesmo em outra aba.</p>
   </section>
  </div>
  <div class="grid" id="meals"></div>

@@ -1,4 +1,4 @@
--- NutriGrama: banco de dados (cole tudo no SQL Editor do Supabase e clique em Run)
+-- DietApp: banco de dados (cole tudo no SQL Editor do Supabase e clique em Run)
 
 -- 1) Administradores (Terso e nutricionista responsável). Troque os e-mails abaixo.
 create table if not exists public.admins (
