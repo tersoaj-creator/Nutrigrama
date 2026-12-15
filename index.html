@@ -992,6 +992,17 @@ function makePDF(title){
   page(){if(c)pages.push(c);c='';pn++;D.rect(0,0,W,64,DEEP);D.text(X0,30,'DietApp',18,true,[1,1,1]);D.text(X0,48,title,10,false,[.85,.92,.88]);D.text(W-X0,30,new Date().toLocaleDateString('pt-BR'),10,false,[1,1,1],'r');
    D.text(X0,H-22,'Gerado pelo DietApp. Ferramenta de cálculo: não substitui a orientação individual de um nutricionista.',7.5,false,[.45,.48,.46]);D.text(W-X0,H-22,'pág. '+pn,7.5,false,[.45,.48,.46],'r');y=88},
   need(h){if(y+h>H-40)D.page()},
+  chart(x,top,w,h,title,pts,n,unit,rgb){
+   D.rect(x,top,w,h,[.965,.975,.97]);D.text(x+10,top+16,title,10,true,DEEP);
+   if(!pts.length){D.text(x+w/2,top+h/2,'Sem dados',9,false,[.5,.5,.5],'c');return}
+   const px=x+34,pw=w-50,py=top+30,ph=h-58,vs=pts.map(q=>q.v);let lo=Math.min(...vs),hi=Math.max(...vs);const pad=Math.max((hi-lo)*.25,hi*.02,.5);lo-=pad;hi+=pad;
+   const X=i=>pts.length===1?px+pw/2:px+i*pw/(pts.length-1),Y=v=>py+ph-(v-lo)/(hi-lo)*ph;
+   for(let g=0;g<=3;g++){const v=lo+(hi-lo)*g/3,yy=Y(v);D.line(px,yy,px+pw,[.86,.89,.87]);D.text(px-4,yy+3,fx(v,n?1:0),6.5,false,[.5,.53,.51],'r')}
+   if(pts.length>1){c+=`${col(rgb)} RG 1.8 w 1 J 1 j ${X(0).toFixed(1)} ${(H-Y(pts[0].v)).toFixed(1)} m `+pts.slice(1).map((q,i)=>`${X(i+1).toFixed(1)} ${(H-Y(q.v)).toFixed(1)} l`).join(' ')+' S\n'}
+   const step=Math.ceil(pts.length/6);
+   pts.forEach((q,i)=>{const cx=X(i),cy=Y(q.v);D.rect(cx-2.5,cy-2.5,5,5,rgb);
+    if(i%step===0||i===pts.length-1){D.text(cx,cy-6,fx(q.v,n)+unit,7,true,[.15,.17,.16],'c');D.text(cx,top+h-8,q.l,6.5,false,[.45,.48,.46],'c')}});
+  },
   get y(){return y},set y(v){y=v},
   h2(t){D.need(34);y+=8;D.text(X0,y+12,t,13,true,DEEP);y+=22},
   p(t,sz=9.5,rgb=[.3,.33,.31]){for(const l of D.wrap(t,sz,XW)){D.need(14);D.text(X0,y+10,l,sz,false,rgb);y+=13}},
@@ -1010,7 +1021,7 @@ function makePDF(title){
    const xr=out.length;out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
    const u=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u[i]=out.charCodeAt(i)&255;return u}
  };
- D.page();return D;
+ D.page();window.TOMC=()=>TOM;window.DEEPC=()=>DEEP;return D;
 }
 async function sendPDF(bytes,name){
  const blob=new Blob([bytes],{type:'application/pdf'});
@@ -1042,6 +1053,11 @@ function pdfAvaliacao(){
  const L=H[H.length-1],sx=L.s||pf.s;D.p(`${sx==='f'?'Mulher':'Homem'} · ${L.a||pf.a} anos · ${L.h||pf.h} cm · ${H.length>1?H.length+' avaliações comparadas':'avaliação de '+dt(L.d)}`,10,[.12,.14,.13]);
  const la=A[A.length-1];
  if(la.bf!=null){D.y+=6;D.need(60);const x0=40,w=515;D.rect(x0,D.y,w*la.bf/100,20,[1,.35,.21]);D.rect(x0+w*la.bf/100,D.y,w*(1-la.bf/100),20,[.07,.26,.18]);D.text(x0+6,D.y+14,fx(la.bf)+'% gordura',9,true,[1,1,1]);D.text(x0+w-6,D.y+14,'Massa livre de gordura '+fx(la.mlg)+' kg',9,true,[1,1,1],'r');D.y+=30}
+ const ALL=S.medidas.slice().sort((a,b)=>a.d.localeCompare(b.d)).map(m=>[m,analyze(m)]).filter(([m,o])=>o.bf!=null),lb=d=>{const [y2,mo,dd]=d.split('-');return dd+'/'+mo+'/'+y2.slice(2)};
+ if(ALL.length){D.need(170);const top=D.y,gw=(515-12)/2;
+  D.chart(40,top,gw,160,'Percentual de gordura (%)',ALL.map(([m,o])=>({v:o.bf,l:lb(m.d)})),1,'%',TOMC());
+  D.chart(40+gw+12,top,gw,160,'Massa livre de gordura (kg)',ALL.map(([m,o])=>({v:o.mlg,l:lb(m.d)})),1,'',DEEPC());
+  D.y=top+170}
  const cols=[{w:4.2,b:1},...H.map(()=>({w:2,al:'r'}))],head=['Parâmetro',...H.map(m=>dt(m.d))];
  const cell=(v,pv,n)=>{if(v==null)return'–';if(typeof v==='string')return v;let s=fx(v,n);if(pv!=null&&typeof pv==='number'){const d=+(v-pv).toFixed(n);if(d!==0)s+=` (${d>0?'+':''}${fx(d,n)})`}return s};
  D.band('Análises básicas');
