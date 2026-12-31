@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#12422f">
 <title>DietApp</title>
-<meta name="claude:search" content="DietApp é um app de dieta em português, com menu de abas embaixo como num celular: Início, Dieta, Calorias, Medidas e Receitas. A pessoa informa as calorias e os alimentos de cada refeição, e o app calcula gramas e medidas caseiras pela tabela TACO, com trocas equivalentes; também estima as calorias do dia e o percentual de gordura por dobras cutâneas.">
+<meta name="claude:search" content="DietApp é um app de dieta em português para nutricionistas e pacientes. O nutricionista cadastra pacientes, calcula calorias, monta a dieta em gramas pela tabela TACO e envia; o paciente entra com um código e vê a dieta no celular, com trocas equivalentes, água e medidas. Lista de pacientes, ficha e menu de abas embaixo, em verde-escuro.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -306,6 +306,66 @@ header{padding-block:12px}
 .sug{max-height:220px}
 .toast{bottom:96px}
 .ov{z-index:30}
+
+/* nutricionista e paciente */
+#troca{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid color-mix(in srgb,var(--deep) 75%,#fff);background:transparent;color:#fff;font-size:14px}
+.login{overflow:auto}
+#ebox{width:100%}#ebox h1{font-size:34px}
+#ebox form{display:grid;gap:12px;width:100%;text-align:start}
+#ebox label{display:grid;gap:6px;font-size:14px;color:var(--soft)}
+#ebox input:not([type=checkbox]){height:48px;border-radius:12px;border:0;background:#fff;color:#13201a;padding:0 14px;font-size:17px;width:100%}
+#ebox .ck{grid-template-columns:24px minmax(0,1fr);align-items:start;gap:10px;font-size:15px;line-height:1.4;color:#fff}
+#ebox .ck input{width:22px;height:22px;margin:0;accent-color:var(--tom)}
+.gbtn{justify-content:center;width:100%;margin-top:0}
+.gbtn.alt{background:transparent;color:#fff;border:2px solid #fff}
+.lnk{border:0;background:transparent;color:var(--mute);text-decoration:underline;min-height:44px;padding:0;font-size:14px;justify-self:start}
+.login .lnk{color:#fff;justify-self:center}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.ph h2{margin:0!important}
+.inp,.fl input,.fl select,.fl textarea{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;font:16px/1.5 Inter,sans-serif}
+.fl input:disabled{opacity:.7}
+.fl{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+#pcount{margin:10px 0}
+.plist{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.pc{display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;align-items:center;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.pc:hover{border-color:var(--deep)}
+.pc b{display:block;font:700 18px Outfit,sans-serif}.pc small{display:block;color:var(--mute);font-size:14px}
+.av{width:48px;height:48px;border-radius:24px;display:grid;place-items:center;background:var(--deep);color:var(--lime);font:700 20px Outfit,sans-serif}
+.pc em,#fsel{font-style:normal;font-size:13px;font-weight:600;display:inline-block;margin-top:6px;padding:3px 10px;border-radius:999px;background:light-dark(#edf1ee,#24372c)}
+.pc em.alt,#fsel.alt{background:light-dark(#fff1ec,#3a1d15);color:var(--tom-ink)}
+.pc em.bom,#fsel.bom{background:light-dark(#e6f3d0,#22402f)}
+.fsteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.fsteps a{display:grid;gap:4px;align-content:start;background:var(--deep);color:#fff;text-decoration:none;border-radius:16px;padding:14px 12px}
+.fsteps span{font-size:14px;color:var(--soft)}.fsteps b{font:700 19px/1.15 Outfit,sans-serif;color:var(--lime)}.fsteps small{font-size:13px;color:var(--soft)}
+.fg{display:grid;gap:14px}
+.cx{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:12px;align-content:start}
+.cx h3{font-size:19px}.cx p{margin:0}.cx .err,.dlg .err{color:var(--tom-ink);font-size:14px}.err:empty{display:none}
+.cod{font:700 30px Outfit,sans-serif;letter-spacing:.08em;text-align:center;padding:12px;border-radius:12px;background:light-dark(#e6f3d0,#22402f)}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.btn:disabled{opacity:.5;cursor:default}
+.fh{display:grid;gap:8px;font-size:15px}.fh li{display:flex;justify-content:space-between;gap:10px}.fh span{color:var(--mute)}
+#presc{display:none}
+#hpro{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 16px 4px;font-size:15px}#hpro p{margin:0}
+body:not([data-role=paciente]) #hpro{display:none}
+body[data-role=paciente] #presc{display:grid;gap:10px}
+#presc h1{font-size:28px}#presc h2{font-size:18px;margin-top:6px}#presc p{margin:0}.ob{white-space:pre-wrap;color:#fff!important;font-size:16px!important}
+body[data-role=paciente] :is(.set:not(#presc),.pct,.ctl,.add,.kc small,.warn,.mg,.mintro,#undo,#reset,#mhist button){display:none}
+body[data-role=paciente] .mh{grid-template-columns:auto minmax(0,1fr) auto}
+body[data-role=nutri] :is(.dtop,#reset){display:none}
+body.vazio :is(.sum,#meals,.note,.dtop,#hnext,#hsum){display:none}
+body.vazio .tiles{margin-top:16px}
+@media(min-width:900px){
+ body[data-role=nutri]{max-width:1080px}
+ body[data-role=nutri] .wrap{padding-inline:28px}
+ body[data-role=nutri] .hero,body[data-role=nutri] .cg,body[data-role=nutri] .mg{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ body[data-role=nutri] .grid,.fg{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.scroll{overflow-x:auto}
+.toast{width:max-content;max-width:min(92vw,480px)}
+body.naficha #cbanner{display:none}
+.fg{align-items:start}.f2c{display:grid;gap:14px}
+@media(min-width:900px){body[data-role=nutri] .tabs{width:min(100%,1080px)}}
+body[data-role=paciente] main{display:flex;flex-direction:column}
+body[data-role=paciente] .dtop{order:1;margin:18px 0 0}body[data-role=paciente] .note{order:2}
 </style>
 </head>
 <body>
@@ -313,7 +373,7 @@ header{padding-block:12px}
  <div class="wrap">
   <div class="top">
    <div class="logo"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#fff"/><circle cx="17" cy="17" r="10" fill="none" stroke="#d9f0a3" stroke-width="3"/><path d="M17 7a10 10 0 0 1 10 10H17z" fill="#ff5a36"/></svg>DietApp</div>
-   <button class="pal" id="palbtn" type="button" aria-label="Cores do app"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7.5" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></button><span class="tag" id="demo" hidden>Modo demonstração (sem login)</span><div class="acct" id="acct" hidden><span id="who"></span><button id="logout" type="button">Sair</button></div>
+   <button class="pal" id="palbtn" type="button" aria-label="Cores do app"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7.5" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></button><button id="troca" type="button" hidden></button><div class="acct" id="acct" hidden><span id="who"></span><button id="logout" type="button">Sair</button></div>
   </div>
  </div>
 </header>
@@ -327,20 +387,61 @@ header{padding-block:12px}
   <small>Ao entrar, seus dados ficam guardados na sua conta. Esta ferramenta é educativa e não substitui o acompanhamento do seu nutricionista.</small>
  </div>
 </div>
-<div class="cbanner" id="cbanner" hidden>Você está vendo a conta de <b id="cbname"></b><button id="cback" type="button">Voltar para minha conta</button></div>
+<div class="cbanner" id="cbanner" hidden><span><span id="cbt"></span><b id="cbname"></b></span><button id="cback" type="button">Voltar para minha conta</button></div>
 <section class="soon" data-view="admin" aria-labelledby="adt"><div class="wrap">
  <h2 id="adt">Administração</h2>
  <p>Clientes que entraram no DietApp. Toque em Abrir para ver e ajustar a dieta e as medidas da pessoa; as mudanças ficam salvas na conta dela.</p>
  <div class="acts" style="align-items:center"><input id="csearch" type="search" placeholder="Buscar por nome ou e-mail" aria-label="Buscar cliente" style="flex:1;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px"><button class="btn ghost" id="creload" type="button">Atualizar</button></div>
  <p class="rmsg" id="ccount" style="margin-top:10px"></p>
  <div id="clist" class="clist"></div>
+ <h2 style="margin-top:28px">Nutricionistas</h2>
+ <p>Confira o CRN no site do conselho antes de aprovar. Os pacientes deles não aparecem aqui.</p>
+ <div id="nlist" class="clist"></div>
 </div></section>
+<div class="login" id="start" hidden><div class="lbox" id="ebox"></div></div>
+<section class="soon" data-view="pacientes" aria-labelledby="pct1" hidden><div class="wrap">
+ <div class="ph"><h2 id="pct1">Meus pacientes</h2><button class="btn" id="pnovo" type="button">+ Novo paciente</button></div>
+ <input class="inp" id="psearch" type="search" placeholder="Buscar paciente" aria-label="Buscar paciente">
+ <p class="rmsg" id="pcount"></p>
+ <div class="plist" id="plist"></div>
+</div></section>
+<section class="soon" data-view="ficha" aria-labelledby="fnome" hidden><div class="wrap">
+ <div class="ph"><h2 id="fnome"></h2><button class="btn ghost" id="fedit" type="button">Editar dados</button></div>
+ <em id="fsel"></em>
+ <div class="fsteps" id="fsteps"></div>
+ <div class="fg">
+  <div class="cx">
+   <h3>Enviar a dieta</h3>
+   <label class="fl">Orientações para o paciente<textarea id="fobs" rows="4" maxlength="1500" placeholder="ex.: beba água entre as refeições"></textarea></label>
+   <label class="sw2"><input type="checkbox" id="ftro"> Deixar o paciente trocar por alimentos equivalentes</label>
+   <div class="err" id="ferr" role="alert"></div>
+   <div class="acts"><button class="btn" id="fenv" type="button"></button><button class="btn ghost" id="fver" type="button">Ver como o paciente vê</button></div>
+   <p class="hint">O paciente recebe a dieta, as orientações e as medidas. Enquanto você não envia, ele continua vendo a versão anterior.</p>
+  </div>
+  <div class="f2c"><div class="cx" id="fconv"></div>
+  <div class="cx"><h3>Envios</h3><ul class="fh" id="fhist"></ul></div></div>
+ </div>
+ <button class="lnk" id="fdel" type="button">Excluir paciente</button>
+</div></section>
+<section class="soon" data-view="conta" aria-labelledby="cth" hidden><div class="wrap">
+ <h2 id="cth">Minha conta</h2><p>Estes dados aparecem na dieta e no PDF que o paciente recebe.</p>
+ <form class="cx" id="cform" novalidate><label class="fl">Nome completo<input id="cn" maxlength="80"></label><label class="fl">CRN<input id="cc" maxlength="30"></label><label class="fl">Contato para o paciente<input id="cw" maxlength="80"></label><p class="hint" id="cnote"></p><div class="acts"><button class="btn" type="submit">Salvar</button></div></form>
+</div></section>
+<div class="ov" id="pov" hidden><form class="dlg" id="pform" role="dialog" aria-modal="true" aria-labelledby="pft" novalidate>
+ <h2 id="pft"></h2>
+ <label class="fl">Nome<input id="pfn" maxlength="80" autocomplete="off"></label>
+ <label class="fl">E-mail (opcional)<input id="pfe" type="email" maxlength="120" autocomplete="off"></label>
+ <label class="fl">WhatsApp com DDD (opcional)<input id="pfw" type="tel" maxlength="20" autocomplete="off"></label>
+ <label class="fl" id="pfbl">Começar com<select id="pfb"></select></label>
+ <div class="err" id="pferr" role="alert"></div>
+ <div class="acts"><button class="btn" id="pfs" type="submit">Salvar</button><button class="btn ghost" id="pfc" type="button">Cancelar</button></div>
+</form></div>
 <section class="home" data-view="inicio" aria-labelledby="ht">
  <div class="hb1"><div class="wrap">
   <h1 id="ht">Olá! Vamos cuidar do dia?</h1>
   <div class="hs" id="hsum"></div>
  </div></div>
- <div class="wrap"><div class="next" id="hnext"></div><div class="tiles" id="tiles"></div></div>
+ <div class="wrap"><div class="next" id="hnext"></div><div id="hpro"></div><div class="tiles" id="tiles"></div></div>
 </section>
 <section class="soon" data-view="fotos" aria-labelledby="ft"><div class="wrap">
  <h2 id="ft">Fotos por mês</h2>
@@ -367,9 +468,10 @@ header{padding-block:12px}
 </div></section>
 <div class="dh" data-view="dieta"><div class="wrap">
   <div class="hero">
+   <section class="set" id="presc" aria-label="Orientações do nutricionista"></section>
    <section class="set" aria-label="Configuração da dieta">
-    <h1>Monte sua dieta pelas calorias do dia</h1>
-    <p>Escolha as calorias e as refeições, adicione o que você vai comer e o DietApp calcula a quantidade de cada alimento.</p>
+    <h1 id="dth">Monte sua dieta pelas calorias do dia</h1>
+    <p id="dtp">Escolha as calorias e as refeições, adicione o que você vai comer e o DietApp calcula a quantidade de cada alimento.</p>
     <div class="row">
      <label class="f">Calorias por dia (kcal)<input id="kcal" type="number" inputmode="numeric" min="800" max="6000" step="50"></label>
      <label class="f">Refeições por dia<select id="nmeals"></select></label>
@@ -399,7 +501,7 @@ header{padding-block:12px}
 <section class="calc" data-view="calorias" aria-labelledby="ct">
  <div class="wrap">
   <h2 id="ct">Descubra suas calorias</h2>
-  <p>Informe seus dados e o objetivo. O DietApp estima quanto seu corpo gasta por dia e sugere a meta de calorias da dieta.</p>
+  <p id="ctp">Informe seus dados e o objetivo. O DietApp estima quanto seu corpo gasta por dia e sugere a meta de calorias da dieta.</p>
   <div class="cg">
    <div class="cf">
     <div class="w2" style="display:grid;gap:6px;font-size:14px;color:var(--mute)"><span id="sxl">Sexo</span><div class="seg" id="sexo" role="group" aria-labelledby="sxl"><button type="button" data-v="f">Feminino</button><button type="button" data-v="m">Masculino</button></div></div>
@@ -455,12 +557,12 @@ header{padding-block:12px}
   </section>
  </div>
  <div class="grid" id="meals"></div>
- <p class="note">Valores por 100 g da Tabela Brasileira de Composição de Alimentos (TACO, 4ª ed., NEPA/UNICAMP). Alimentos marcados com * não estão na TACO e usam valores médios de rótulo. Verduras e legumes marcados como “livre” têm quantidade fixa e o restante da refeição se ajusta. A dieta de exemplo já vem preenchida para teste. Esta ferramenta é educativa e não substitui avaliação individual.</p>
+ <p class="note">Valores por 100 g da Tabela Brasileira de Composição de Alimentos (TACO, 4ª ed., NEPA/UNICAMP). Alimentos marcados com * não estão na TACO e usam valores médios de rótulo. Verduras e legumes marcados como “livre” têm quantidade fixa e o restante da refeição se ajusta.<span id="nota2"> A dieta de exemplo já vem preenchida para teste. Esta ferramenta é educativa e não substitui avaliação individual.</span></p>
 </main>
 <section class="med" id="medidas" data-view="medidas" aria-labelledby="mt">
  <div class="wrap">
   <h2 id="mt">Minhas medidas</h2>
-  <p>Anote peso, circunferências e dobras cutâneas para acompanhar o percentual de gordura e a massa livre de gordura. As dobras são medidas em milímetros com adipômetro, sempre do lado direito do corpo. O cálculo usa o sexo e a idade preenchidos em “Descubra suas calorias”.</p>
+  <p class="mintro">Anote peso, circunferências e dobras cutâneas para acompanhar o percentual de gordura e a massa livre de gordura. As dobras são medidas em milímetros com adipômetro, sempre do lado direito do corpo. O cálculo usa o sexo e a idade preenchidos em “Descubra suas calorias”.</p>
   <div class="mg">
    <div>
     <div class="cf">
@@ -617,16 +719,21 @@ const sample=()=>({kcal:2000,dist:'padrao',meals:[
  {n:'Jantar',t:'19:30',foods:[['Batata-doce cozida',1],['Patinho grelhado',1],['Brócolis cozido',1]]}
 ]});
 const KEY='pratocerto.v1';
+const DEMO=!(window.supabase&&window.NG_CONFIG&&window.NG_CONFIG.supabaseUrl&&window.NG_CONFIG.supabaseKey);
+// Quem está usando: 'direto' (sozinho), 'nutri' ou 'paciente'. PAC = paciente aberto pelo nutricionista.
+let ROLE='direto',PAC=null,NUTRI=null,MEUNUTRI=null;
 let S,hist=[];
-try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!DEMO)try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.meals))S=sample();
 if(!Array.isArray(S.custom))S.custom=[];
 const addF=c=>{if(byName[c.n])return;const f={gr:'outros',id:F.length,n:c.n,k:c.k,p:c.p,c:c.c,g:c.g,us:c.u,up:c.u.endsWith('s')?c.u:c.u+'(s)',ug:c.ug,base:c.ug,fix:false,ext:false,mine:true};F.push(f);byName[f.n]=f};
-S.custom.forEach(addF);
+// Alimentos próprios são de cada dieta: ao trocar de paciente, tira os do anterior.
+const usaCustom=L=>{for(let i=F.length-1;i>=0;i--)if(F[i].mine){delete byName[F[i].n];F.splice(i,1)}L.forEach(addF)};
+usaCustom(S.custom);
 S.meals.forEach(m=>{m.foods=m.foods.filter(f=>byName[f[0]])});
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let LOCAL_ON=true,remoteSave=()=>{};
+let LOCAL_ON=!DEMO,remoteSave=()=>{};
 const save=()=>{if(LOCAL_ON){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}remoteSave()};
 const push=()=>{hist.push(JSON.stringify(S));if(hist.length>40)hist.shift()};
 const pcts=()=>{const n=S.meals.length;if(S.dist==='custom')return S.meals.map(m=>+m.pct||0);if(S.dist==='igual')return S.meals.map(()=>100/n);return DIST[S.dist][n].slice()};
@@ -657,6 +764,7 @@ function swapPanel(x,j){
  return `<div class="swp"><p>Troque por outro alimento de ${GRN[x.f.gr]} na quantidade que dá as mesmas ${Math.round(kc)} kcal:</p>${opts.map(f=>{const g=rg(kc/(f.k/100));return `<button data-sub="${esc(f.n)}" data-j="${j}">${esc(f.n)}<small>${measure(f,g)} ou ${g} g</small></button>`}).join('')}</div>`;
 }
 function render(){
+ const RO=ROLE==='paciente',SW=!RO||S.trocas!==false;document.body.classList.toggle('vazio',RO&&!DIETA);
  const R=calc();
  $('kcal').value=S.kcal;
  $('nmeals').value=S.meals.length;
@@ -676,19 +784,20 @@ function render(){
   else if(r.k<0.35&&r.k>0)warn='As porções ficaram pequenas. Tire um alimento ou aumente a parte desta refeição.';
   return `<article class="meal" data-i="${i}">
   <div class="mh"><div class="ico">${icon}</div>
-   <div><input class="nm" data-k="n" value="${esc(m.n)}" aria-label="Nome da refeição"><input class="tm" type="time" data-k="t" value="${esc(m.t)}" aria-label="Horário"></div>
+   <div><input class="nm" data-k="n" value="${esc(m.n)}" aria-label="Nome da refeição"${RO?' readonly':''}><input class="tm" type="time" data-k="t" value="${esc(m.t)}" aria-label="Horário"${RO?' readonly':''}></div>
    <div><div class="kc">${Math.round(r.kc)} kcal<small>meta ${Math.round(r.target)}</small></div>
    <label class="pct"><input type="number" data-k="pct" min="0" max="100" value="${Math.round(r.pct)}" aria-label="Parte do dia em %">% do dia</label></div>
   </div>
   ${warn?`<div class="warn">${warn}</div>`:''}
   <ul>${r.rows.length?r.rows.map((x,j)=>`<li class="food">
-   <div><h3>${esc(x.f.n)}${x.f.ext?' *':''}${x.f.mine?' (seu)':''}${x.f.fix?'<span class="fix">livre</span>':''}</h3>
+   <div><h3>${esc(x.f.n)}${x.f.ext?' *':''}${x.f.mine&&!RO?' (seu)':''}${x.f.fix?'<span class="fix">livre</span>':''}</h3>
    <div class="ms">${measure(x.f,x.g)} ou <b>${x.g} g</b></div>
-   <div class="sub">${Math.round(x.kc)} kcal · P ${x.p.toFixed(0)} g · C ${x.c.toFixed(0)} g · G ${x.gg.toFixed(0)} g</div>${x.f.gr!=='outros'?`<button class="sw" data-a="swap" data-j="${j}" aria-expanded="${swapOpen===i+'-'+j}">${swapOpen===i+'-'+j?'Fechar substituições':'⇄ Trocar por…'}</button>`:''}</div>
+   <div class="sub">${Math.round(x.kc)} kcal · P ${x.p.toFixed(0)} g · C ${x.c.toFixed(0)} g · G ${x.gg.toFixed(0)} g</div>${x.f.gr!=='outros'&&SW?`<button class="sw" data-a="swap" data-j="${j}" aria-expanded="${swapOpen===i+'-'+j}">${swapOpen===i+'-'+j?'Fechar substituições':'⇄ Trocar por…'}</button>`:''}</div>
    <div class="ctl">${x.f.fix?'':`<button data-a="less" data-j="${j}" aria-label="Menos ${esc(x.f.n)}">−</button><button data-a="more" data-j="${j}" aria-label="Mais ${esc(x.f.n)}">+</button>`}<button class="x" data-a="del" data-j="${j}" aria-label="Remover ${esc(x.f.n)}">×</button></div>
   ${swapOpen===i+'-'+j?swapPanel(x,j):''}</li>`).join(''):'<li class="empty">Nenhum alimento ainda. Busque abaixo.</li>'}</ul>
   <div class="add"><label for="add${i}">+ Adicionar alimento</label><div class="in"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" placeholder="Digite o alimento, ex.: arroz" id="add${i}" autocomplete="off"></div><div class="sug" hidden></div></div>
  </article>`}).join('');
+ if(RO)renderPresc();
  save();
 }
 function change(fn){push();fn();render()}
@@ -714,6 +823,7 @@ meals.addEventListener('click',e=>{
  if(b.dataset.a==='less')change(()=>m.foods[j][1]=Math.max(0.25,m.foods[j][1]-0.25));
 });
 meals.addEventListener('change',e=>{
+ if(ROLE==='paciente')return;
  const el=e.target,k=el.dataset.k;if(!k)return;const i=+el.closest('.meal').dataset.i;
  if(k==='pct'){const cur=pcts();change(()=>{S.meals.forEach((m,x)=>m.pct=cur[x]);S.meals[i].pct=Math.max(0,Math.min(100,+el.value||0));
    const rest=S.meals.reduce((s,m,x)=>x===i?s:s+m.pct,0),left=100-S.meals[i].pct;
@@ -785,7 +895,7 @@ $('nf').addEventListener('submit',e=>{e.preventDefault();
  let err='';
  if(!c.n)err='Dê um nome ao alimento.';else if(byName[c.n])err='Já existe um alimento com esse nome. Use outro nome.';else if(!(c.k>0&&c.k<=900))err='Informe as calorias em 100 g (entre 1 e 900).';else if(!(c.ug>0))err='Informe quantos gramas tem 1 medida caseira.';
  if(err){$('nerr').textContent=err;return}
- const i=nfMeal;change(()=>{S.custom.push(c);addF(c);S.meals[i].foods.push([c.n,1])});
+ const i=nfMeal;change(()=>{S.custom.push(c);addF(c);guardaAlimento(c);S.meals[i].foods.push([c.n,1])});
  $('ov').hidden=true;toast(c.n+' cadastrado');
 });
 const DOB=[['tr','Tricipital'],['bi','Bicipital'],['ab','Abdominal'],['se','Subescapular'],['ax','Axilar média'],['cx','Coxa'],['pe','Torácica'],['si','Suprailíaca'],['pm','Panturrilha medial']];
@@ -943,6 +1053,7 @@ function lembrar(title,body){
  try{if(typeof Notification!=='undefined'&&Notification.permission==='granted')new Notification(title,{body,tag:title})}catch(e){}
 }
 function tick(){
+ if(ROLE==='nutri'||DEMO&&ROLE!=='paciente'||ROLE==='paciente'&&!DIETA)return;
  const Lm=S.lemb||L0,now=new Date(),nm=now.getHours()*60+now.getMinutes(),day=today();
  if(Lm.ref){const R=calc();S.meals.forEach((m,i)=>{const at=toMin(m.t)-(+Lm.ant||0),key=day+'r'+i+m.t;
   if(nm>=at&&nm<at+2&&!FIRED.has(key)){FIRED.add(key);const it=R[i].rows.slice(0,3).map(x=>x.f.n+' '+x.g+' g').join(', ');lembrar((+Lm.ant?'Em '+Lm.ant+' min: ':'Agora: ')+m.n+' ('+m.t+')',(it||'Confira sua refeição')+' · '+Math.round(R[i].kc)+' kcal')}})}
@@ -955,20 +1066,21 @@ renderAgua();
 
 // ---- Cores do app ----
 const TEMAS={verde:['Verde','#12422f','#0c3022','#ff5a36','#d9f0a3'],oceano:['Oceano','#0f3d5e','#0a2a42','#ff7a45','#a8e0ff'],uva:['Uva','#3b1f5c','#28143f','#ff6b8a','#e2c9ff'],rosa:['Rosa','#7a1f4a','#561434','#ffb020','#ffd1e3'],grafite:['Grafite','#23272e','#16191e','#2fd18b','#c8f7dc'],terra:['Terra','#5a3418','#3e2410','#e94f37','#ffe0a8']};
+const temaDe=()=>(ROLE==='nutri'?NUTRI.prefs.tema:S.tema)||{};
 function aplicaTema(){
- const t=S.tema||{},T=TEMAS[t.cor]||TEMAS.verde,r=document.documentElement.style;
+ const t=temaDe(),T=TEMAS[t.cor]||TEMAS.verde,r=document.documentElement.style;
  r.setProperty('--deep',T[1]);r.setProperty('--deep2',T[2]);r.setProperty('--tom',T[3]);r.setProperty('--lime',T[4]);
  if(t.modo==='light'||t.modo==='dark')document.documentElement.dataset.theme=t.modo;else if(window.__ngTheme!==undefined){if(window.__ngTheme)document.documentElement.dataset.theme=window.__ngTheme;else delete document.documentElement.dataset.theme}
  const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=T[1];
 }
 window.__ngTheme=document.documentElement.dataset.theme||'';
-function renderPal(){const t=S.tema||{};
+function renderPal(){const t=temaDe();
  $('pals').innerHTML=Object.entries(TEMAS).map(([k,T])=>`<button type="button" data-cor="${k}" aria-pressed="${(t.cor||'verde')===k}"><i><b style="background:${T[1]}"></b><b style="background:${T[3]}"></b><b style="background:${T[4]}"></b></i>${T[0]}</button>`).join('');
  document.querySelectorAll('#modo button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(t.modo||'auto')));}
 $('palbtn').addEventListener('click',()=>{renderPal();$('palov').hidden=false;$('palok').focus()});
 $('palok').addEventListener('click',()=>{$('palov').hidden=true});
 $('palov').addEventListener('click',e=>{if(e.target.id==='palov')$('palov').hidden=true;const c=e.target.closest('[data-cor]'),m=e.target.closest('#modo button');
- if(c||m){S.tema={...(S.tema||{}),...(c?{cor:c.dataset.cor}:{modo:m.dataset.v})};save();aplicaTema();renderPal();render()}});
+ if(c||m){const t={...temaDe(),...(c?{cor:c.dataset.cor}:{modo:m.dataset.v})};if(ROLE==='nutri'){NUTRI.prefs.tema=t;API.prefs(NUTRI.prefs).catch(e=>falha('salvar as cores',e))}else{S.tema=t;save()}aplicaTema();renderPal();if(ROLE!=='nutri')render()}});
 $('palov').addEventListener('keydown',e=>{if(e.key==='Escape')$('palov').hidden=true});
 const _rcT=renderCalc;renderCalc=function(){_rcT();aplicaTema()};
 aplicaTema();
@@ -991,7 +1103,7 @@ function makePDF(title){
   text(x,yy,t,sz=10,b=false,rgb=[.12,.14,.13],al='l',w=0){if(w)t=fit(t,sz,w);let xx=x;if(al==='r')xx=x-tw(t,sz,b);else if(al==='c')xx=x-tw(t,sz,b)/2;c+=`BT ${col(rgb)} rg /${b?'F2':'F1'} ${sz} Tf ${xx.toFixed(1)} ${(H-yy).toFixed(1)} Td (${esc(t)}) Tj ET\n`},
   wrap(t,sz,w){const out=[];let ln='';for(const wd of String(t).split(/\s+/)){const tt=ln?ln+' '+wd:wd;if(tw(tt,sz)>w&&ln){out.push(ln);ln=wd}else ln=tt}if(ln)out.push(ln);return out},
   page(){if(c)pages.push(c);c='';pn++;D.rect(0,0,W,64,DEEP);D.text(X0,30,'DietApp',18,true,[1,1,1]);D.text(X0,48,title,10,false,[.85,.92,.88]);D.text(W-X0,30,new Date().toLocaleDateString('pt-BR'),10,false,[1,1,1],'r');
-   D.text(X0,H-22,'Gerado pelo DietApp. Ferramenta de cálculo: não substitui a orientação individual de um nutricionista.',7.5,false,[.45,.48,.46]);D.text(W-X0,H-22,'pág. '+pn,7.5,false,[.45,.48,.46],'r');y=88},
+   D.text(X0,H-22,pdfPro()?`${pdfPro().nome}, ${pdfPro().crn}. Gerado pelo DietApp.`:'Gerado pelo DietApp. Ferramenta de cálculo: não substitui a orientação individual de um nutricionista.',7.5,false,[.45,.48,.46]);D.text(W-X0,H-22,'pág. '+pn,7.5,false,[.45,.48,.46],'r');y=88},
   need(h){if(y+h>H-40)D.page()},
   chart(x,top,w,h,title,pts,n,unit,rgb){
    D.rect(x,top,w,h,[.965,.975,.97]);D.text(x+10,top+16,title,10,true,DEEP);
@@ -1029,19 +1141,22 @@ async function sendPDF(bytes,name){
  try{const f=new File([blob],name,{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name.replace('.pdf','')});return}}catch(e){if(e&&e.name==='AbortError')return}
  try{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);toast('PDF gerado: '+name)}catch(e){toast('Não consegui gerar o PDF neste navegador')}
 }
-function pdfWho(){try{if(typeof TARGET_NAME!=='undefined'&&TARGET&&ME&&TARGET!==ME.id)return TARGET_NAME;if(typeof ME!=='undefined'&&ME)return(ME.user_metadata&&ME.user_metadata.full_name)||ME.email||''}catch(e){}return''}
-const hoje=()=>new Date().toISOString().slice(0,10);
+function pdfWho(){if(PAC)return PAC.nome;if(ROLE==='paciente')return MEUNUTRI.nome;try{if(typeof TARGET_NAME!=='undefined'&&TARGET&&ME&&TARGET!==ME.id)return TARGET_NAME;if(typeof ME!=='undefined'&&ME)return(ME.user_metadata&&ME.user_metadata.full_name)||ME.email||''}catch(e){}return''}
+const hoje=today;
+const pdfPro=()=>ROLE==='nutri'&&PAC?NUTRI:ROLE==='paciente'?MEUNUTRI.nutri:null;
 function pdfDieta(){
  const R=calc(),D=makePDF('Plano alimentar'),pf=S.prof||{},kg=+pf.p||0,who=pdfWho();
  const T=R.reduce((a,r)=>({kc:a.kc+r.kc,p:a.p+r.p,c:a.c+r.c,g:a.g+r.g}),{kc:0,p:0,c:0,g:0});
  if(who)D.h2(who);
+ if(pdfPro())D.p(`Nutricionista: ${pdfPro().nome}, ${pdfPro().crn}${pdfPro().contato?' · '+pdfPro().contato:''}`,10,[.12,.14,.13]);
  D.p(`Meta do dia: ${S.kcal} kcal em ${S.meals.length} refeições. Total calculado: ${Math.round(T.kc)} kcal.`,10,[.12,.14,.13]);
  D.table([{w:3},{w:2,al:'r'},{w:2,al:'r'},{w:2,al:'r'}],['Macronutriente','Gramas no dia','g por kg de peso','% das calorias'],[['Proteína',T.p,4],['Carboidrato',T.c,4],['Gordura',T.g,9]].map(([n,g,f])=>[n,Math.round(g)+' g',kg?fx(g/kg)+' g/kg':'–',T.kc?Math.round(g*f/T.kc*100)+'%':'–']));
  if(kg)D.p(`Água recomendada: cerca de ${fx(kg*35/1000)} litros por dia (35 ml por kg de peso), ou ${Math.ceil(kg*35/250)} copos de 250 ml.`);
  R.forEach((r,i)=>{const m=S.meals[i];D.band(`${m.t||''}  ${m.n}`,Math.round(r.kc)+' kcal');
   D.table([{w:5,b:1},{w:5},{w:1.6,al:'r'},{w:1.6,al:'r'}],['Alimento','Medida caseira','Gramas','kcal'],r.rows.map(x=>[x.f.n,measure(x.f,x.g),x.g+' g',Math.round(x.kc)]));
   D.p(`Proteína ${Math.round(r.p)} g · Carboidrato ${Math.round(r.c)} g · Gordura ${Math.round(r.g)} g`,8.5);D.y+=4});
- D.y+=6;D.p('As trocas podem ser feitas por alimentos do mesmo grupo, na quantidade indicada no app, mantendo as calorias.',8.5);
+ if(S.obs){D.h2('Orientações');S.obs.split('\n').forEach(l=>D.p(l,10,[.12,.14,.13]))}
+ if(!pdfPro()||S.trocas!==false){D.y+=6;D.p('As trocas podem ser feitas por alimentos do mesmo grupo, na quantidade indicada no app, mantendo as calorias.',8.5)}
  return sendPDF(D.build(),'dieta-'+hoje()+'.pdf');
 }
 function pdfAvaliacao(){
@@ -1096,52 +1211,69 @@ function renderHome(){
   ['medidas','Minhas medidas','Circunferências, dobras, % de gordura e massa livre de gordura.',S.medidas.length?S.medidas.length+' medição(ões) salvas':'Nenhuma medição ainda'],
   ['fotos','Fotos por mês','Compare sua evolução com fotos separadas por mês.','Em breve'],
   ['receitas','Dicas de receitas','Vídeos de receitas saudáveis com ingredientes e calorias.',RECS.length?RECS.length+' receita(s) em vídeo':'Vídeos de receitas']];
- $('tiles').innerHTML=T2.map(([v,t,d,st])=>`<a class="tile" href="#${v}">${ART[v]}<div><h2>${t}</h2><p>${d}</p><small>${st}</small></div></a>`).join('');
+ if(ROLE==='paciente'){renderPresc();$('ht').textContent='Olá, '+prim(MEUNUTRI.nome)+'!'}else $('ht').textContent='Olá! Vamos cuidar do dia?';
+ $('tiles').innerHTML=T2.filter(t=>ROLE!=='paciente'||abas().includes(t[0])).map(([v,t,d,st])=>`<a class="tile" href="#${v}">${ART[v]}<div><h2>${t}</h2><p>${d}</p><small>${st}</small></div></a>`).join('');
  const mn=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
  $('months').innerHTML=Array.from({length:6},(_,i)=>{const d=new Date(now.getFullYear(),now.getMonth()-5+i,1);return `<div>${mn[d.getMonth()]}<br>${d.getFullYear()}</div>`}).join('');
 }
-const VIEWS=['inicio','dieta','calorias','medidas','fotos','receitas','admin'];
+const VIEWS=['inicio','dieta','calorias','medidas','fotos','receitas','admin','pacientes','ficha','conta'];
 function route(){
- const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'inicio';
- if(v==='admin'&&!IS_ADMIN)return void(location.hash='inicio');
+ const base=ROLE==='nutri'?(PAC?'ficha':outroCliente()?'dieta':'pacientes'):'inicio';
+ let v=location.hash.slice(1);if(!VIEWS.includes(v))v=base;
+ if(ROLE==='nutri'&&v==='pacientes'&&PAC){flushPac();PAC=null;menu()}
+ if(!abas().includes(v)&&!(v==='fotos'&&ROLE==='direto'))return void(location.hash=base);
  document.querySelectorAll('[data-view]').forEach(el=>el.hidden=el.dataset.view!==v);
  document.querySelectorAll('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v)||a.getAttribute('href')==='#'+v&&a.setAttribute('aria-current','page'));
  document.querySelectorAll('.tabs a[aria-current]').forEach(a=>a.setAttribute('aria-current','page'));
  if(v==='inicio')renderHome();
- if(v==='admin'&&IS_ADMIN&&SB)loadClients();
+ document.body.classList.toggle('naficha',v==='ficha');
+ if(v==='pacientes')renderPacs();
+ if(v==='ficha')renderFicha();
+ if(v==='conta')renderConta();
+ if(v==='admin'&&IS_ADMIN&&SB){loadClients();loadNutris()}
  window.scrollTo(0,0);
 }
 addEventListener('hashchange',route);
 // ===== Supabase: login Google, dados na nuvem, administração e receitas =====
 const CFG=window.NG_CONFIG||{};
-const SB=(window.supabase&&CFG.supabaseUrl&&CFG.supabaseKey)?window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey):null;
+const SB=!DEMO?window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey):null;
 let ME=null,IS_ADMIN=false,TARGET=null,TARGET_NAME='',OWN=null,saveT=null,RECS=[],canPost=false;
-const normS=x=>{const d=sample();if(!x||!Array.isArray(x.meals))x=d;if(!x.prof)x.prof={...P0};if(!Array.isArray(x.custom))x.custom=[];if(!Array.isArray(x.medidas))x.medidas=[];if(!x.kcal)x.kcal=2000;if(!x.dist)x.dist='padrao';x.custom.forEach(addF);x.meals.forEach(m=>{m.foods=(m.foods||[]).filter(f=>byName[f[0]])});return x};
-function refreshAll(){hist=[];M={d:today(),p:S.prof.p,h:S.prof.h,prot:'7',dob:{},cir:{}};renderMedInputs();renderCalc();render();route()}
+const normS=x=>{const d=sample();if(!x||!Array.isArray(x.meals))x=d;if(!x.prof)x.prof={...P0};if(!Array.isArray(x.custom))x.custom=[];if(!Array.isArray(x.medidas))x.medidas=[];if(!x.kcal)x.kcal=2000;if(!x.dist)x.dist='padrao';usaCustom(x.custom);x.meals.forEach(m=>{m.foods=(m.foods||[]).filter(f=>byName[f[0]])});return x};
+function refreshAll(semRota){hist=[];M={d:today(),p:S.prof.p,h:S.prof.h,prot:'7',dob:{},cir:{}};renderMedInputs();renderCalc();render();if(!semRota)route()}
 let PEND=null;
 async function flushSave(){clearTimeout(saveT);if(!PEND)return;const {id,data}=PEND;PEND=null;const {error}=await SB.from('user_state').upsert({user_id:id,data,atualizado_em:new Date().toISOString(),atualizado_por:ME.email});if(error)toast('Não consegui salvar na nuvem: '+error.message)}
-remoteSave=()=>{if(!SB||!ME||!TARGET)return;if(PEND&&PEND.id!==TARGET)flushSave();PEND={id:TARGET,data:JSON.parse(JSON.stringify(S))};clearTimeout(saveT);saveT=setTimeout(flushSave,800)};
+remoteSave=()=>{if(PAC||ROLE==='paciente')return gravaPac();if(ROLE==='nutri'&&!outroCliente())return;if(!SB||!ME||!TARGET)return;if(PEND&&PEND.id!==TARGET)flushSave();PEND={id:TARGET,data:JSON.parse(JSON.stringify(S))};clearTimeout(saveT);saveT=setTimeout(flushSave,800)};
 addEventListener('pagehide',()=>{if(PEND)flushSave()});
 async function loadState(uid){const {data,error}=await SB.from('user_state').select('data').eq('user_id',uid).maybeSingle();if(error)throw error;return data?data.data:null}
 async function afterLogin(session){
  ME=session.user;TARGET=ME.id;$('login').hidden=true;
  $('who').textContent=(ME.user_metadata&&(ME.user_metadata.full_name||ME.user_metadata.name))||ME.email;$('acct').hidden=false;
  try{const {data}=await SB.rpc('is_admin');IS_ADMIN=!!data}catch(e){IS_ADMIN=false}
- $('tab-admin').hidden=!IS_ADMIN;document.querySelector('.tabs').classList.toggle('six',IS_ADMIN);
+ // Quem é: nutricionista cadastrado, paciente com convite aceito ou pessoa usando sozinha
+ let cod='';try{const q=new URLSearchParams(location.search).get('convite');if(q)sessionStorage.setItem('convite',q);cod=sessionStorage.getItem('convite')||''}catch(e){}
+ try{
+  const c=await API.conta();
+  if(c){NUTRI=c;if(!c.aprovado)return entrada('espera');return await entraNutri(c)}
+  if(await API.minha())return await entraPaciente();
+  if(cod)return entrada('convite',cod);
+  if(!IS_ADMIN&&!await loadState(ME.id))return entrada('escolha');
+ }catch(e){toast('Não consegui carregar sua conta: '+e.message);return}
+ await entraDireto();
+}
+async function entraDireto(){
+ ROLE='direto';
  try{const remote=await loadState(ME.id);
-  if(remote){LOCAL_ON=true;S=normS(remote);save()}else{LOCAL_ON=true;S=normS(S);save()}
+  LOCAL_ON=true;S=normS(remote||S);save();
  }catch(e){toast('Não consegui carregar seus dados: '+e.message)}
- OWN=null;refreshAll();loadRecs();
+ OWN=null;menu();refreshAll();loadRecs();
 }
 function showLogin(){$('login').hidden=false;$('acct').hidden=true}
 if(SB){
- LOCAL_ON=false;
+ LOCAL_ON=false;try{const q=new URLSearchParams(location.search).get('convite');if(q)sessionStorage.setItem('convite',q)}catch(e){}
  SB.auth.getSession().then(({data})=>{if(data.session)afterLogin(data.session);else showLogin()});
- SB.auth.onAuthStateChange((ev,session)=>{if(ev==='SIGNED_IN'&&session&&(!ME||ME.id!==session.user.id))afterLogin(session);if(ev==='SIGNED_OUT'){ME=null;showLogin()}});
+ SB.auth.onAuthStateChange((ev,session)=>{if(ev==='SIGNED_IN'&&session&&(!ME||ME.id!==session.user.id))afterLogin(session);if(ev==='SIGNED_OUT'){location.reload()}});
  $('glogin').addEventListener('click',async()=>{const {error}=await SB.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)$('lerr').textContent=error.message});
  $('logout').addEventListener('click',async()=>{await SB.auth.signOut();location.hash='inicio'});
-}else{
- $('demo').hidden=false;
 }
 // ---- Administração ----
 let CLIENTS=[];
@@ -1163,15 +1295,254 @@ function renderClients(){
 async function openClient(id){
  const c=CLIENTS.find(x=>x.id===id);if(!c)return;
  try{await flushSave();const remote=await loadState(id);OWN=OWN||JSON.parse(JSON.stringify(S));LOCAL_ON=false;TARGET=id;TARGET_NAME=c.nome||c.email;S=normS(remote||sample());
-  $('cbanner').hidden=false;$('cbname').textContent=TARGET_NAME;refreshAll();location.hash='dieta';toast('Abrindo '+TARGET_NAME)}catch(e){toast('Não consegui abrir: '+e.message)}
+  menu();refreshAll();location.hash='dieta';toast('Abrindo '+TARGET_NAME)}catch(e){toast('Não consegui abrir: '+e.message)}
 }
-async function backToMe(){if(!OWN)return;await flushSave();TARGET=ME.id;S=normS(OWN);OWN=null;LOCAL_ON=true;$('cbanner').hidden=true;refreshAll();location.hash='admin'}
+async function backToMe(){if(!OWN)return;await flushSave();TARGET=ME.id;S=normS(OWN);OWN=null;LOCAL_ON=ROLE==='direto';menu();refreshAll();location.hash='admin'}
 if(SB){
  $('csearch').addEventListener('input',renderClients);
  $('clist').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openClient(b.dataset.open)});
- $('cback').addEventListener('click',backToMe);
  $('creload').addEventListener('click',loadClients);
 }
+$('cback').addEventListener('click',()=>{if(PAC)hashIr('ficha');else backToMe()});
+async function loadNutris(){
+ const {data,error}=await SB.from('nutricionistas').select('user_id,nome,crn,contato,aprovado').order('criado_em',{ascending:false});
+ $('nlist').innerHTML=error?'<p class="rmsg">Não consegui carregar os nutricionistas.</p>':data.map(n=>`<article class="cl"><div><h3>${esc(n.nome)}</h3><p>${esc(n.crn)}${n.contato?' · '+esc(n.contato):''}</p></div><button class="btn${n.aprovado?' ghost':''}" data-apr="${esc(n.user_id)}" data-v="${n.aprovado?'':'1'}">${n.aprovado?'Suspender':'Aprovar'}</button></article>`).join('')||'<p class="rmsg">Nenhum cadastro ainda.</p>';
+}
+$('nlist').addEventListener('click',async e=>{const b=e.target.closest('[data-apr]');if(!b)return;b.disabled=true;const {error}=await SB.rpc('aprovar_nutri',{p_user:b.dataset.apr,p_ok:b.dataset.v==='1'});if(error)toast('Não consegui salvar: '+error.message);loadNutris()});
+// ===== Nutricionista e paciente =====
+// API: mesmas funções na demonstração (só neste aparelho) e no Supabase.
+const DKEY='dietapp.nutri.demo.v1';
+const clone=x=>JSON.parse(JSON.stringify(x));
+const ordena=v=>Array.isArray(v)?v.map(ordena):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,ordena(v[k])])):v;
+const sig=d=>JSON.stringify(ordena([d.kcal,d.dist,d.meals,d.prof,d.medidas||[],d.obs||'',d.trocas!==false]));
+const limpo=d=>{const {agua,lemb,tema,...r}=d;return clone(r)};
+const diaMenos=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const isoMenos=n=>new Date(Date.now()-n*864e5).toISOString();
+const dtBR=i=>new Date(i).toLocaleDateString('pt-BR');
+const prim=n=>String(n||'').trim().split(/\s+/)[0]||'';
+const geraCod=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[b%31]).join('');
+const branca=()=>{const s=sample();s.meals.forEach(m=>m.foods=[]);return{...s,prof:{...P0},custom:[],medidas:[],obs:'',trocas:true}};
+const modelo=()=>({...sample(),prof:{...P0},custom:[],medidas:[],obs:'',trocas:true});
+function demoInicial(){
+ const med=(n,p,tr,si,cx,cint,quad)=>({d:diaMenos(n),p,h:164,s:'f',a:34,prot:'3',dob:{tr,si,cx},cir:{cint,quad}});
+ const maria={...modelo(),kcal:1600,prof:{s:'f',a:34,p:68.4,h:164,f:'1.375',o:'-0.2'},medidas:[med(62,72.1,24,22,31,84,104),med(31,70,22,20,29,81.5,102.5),med(3,68.4,20.5,18,27.5,79,101)],obs:'Beba água entre as refeições. Se sentir fome à noite, antecipe o jantar em 30 minutos.'};
+ const joao={...modelo(),kcal:2600,prof:{s:'m',a:27,p:78,h:178,f:'1.55',o:'0.1'},obs:''};
+ const joaoAntes=clone(joao);joaoAntes.kcal=2400;
+ const ana={...branca(),kcal:1800};
+ return{nutri:null,prefs:{},eu:null,pacientes:[
+  {id:'p1',nome:'Maria Souza',email:'',tel:'',convite:'MARIA234',aceito:isoMenos(60),draft:maria,enviadas:[{id:'d2',em:isoMenos(3),vista:isoMenos(2),data:clone(maria)},{id:'d1',em:isoMenos(60),vista:isoMenos(60),data:{...clone(maria),kcal:1750}}],app:{}},
+  {id:'p2',nome:'João Lima',email:'',tel:'',convite:'JOAO5678',aceito:isoMenos(20),draft:joao,enviadas:[{id:'d3',em:isoMenos(20),vista:isoMenos(19),data:joaoAntes}],app:{}},
+  {id:'p3',nome:'Ana Castro',email:'',tel:'',convite:'ANA98765',aceito:null,draft:ana,enviadas:[],app:{}}]};
+}
+let DB=null;
+if(DEMO){try{DB=JSON.parse(localStorage.getItem(DKEY))}catch(e){}if(!DB||!Array.isArray(DB.pacientes))DB=demoInicial()}
+const dbSave=()=>{try{localStorage.setItem(DKEY,JSON.stringify(DB))}catch(e){}};
+const dp=id=>{const p=DB.pacientes.find(x=>x.id===id);if(!p)throw new Error('paciente não encontrado');return p};
+const paraNutri=p=>({id:p.id,nome:p.nome,email:p.email,tel:p.tel,convite:p.convite,aceito:p.aceito,draft:clone(p.draft),enviadas:p.enviadas.map(e=>({id:e.id,em:e.em,vista:e.vista})),mudou:!p.enviadas[0]||sig(p.draft)!==sig(p.enviadas[0].data)});
+const ok=r=>{if(r.error)throw r.error;return r.data};
+const deBanco=(p,ds)=>({id:p.id,nome:p.nome,email:p.email||'',tel:p.telefone||'',convite:p.convite,aceito:p.aceito_em,draft:p.rascunho,enviadas:ds.filter(d=>d.paciente_id===p.id).map(d=>({id:d.id,em:d.enviada_em,vista:d.vista_em})),mudou:p.rascunho_hash!==p.enviado_hash});
+const PCOL='id,nome,email,telefone,convite,aceito_em,rascunho,rascunho_hash,enviado_hash';
+const API=DEMO?{
+ async conta(d){if(d){DB.nutri={...DB.nutri,...d,aprovado:true};dbSave()}return DB.nutri&&{...DB.nutri,prefs:DB.prefs}},
+ async prefs(p){DB.prefs=clone(p);dbSave()},
+ async pacientes(){return DB.pacientes.map(paraNutri)},
+ async novo(d){const p={id:'p'+Date.now(),nome:d.nome,email:d.email,tel:d.tel,convite:geraCod(),aceito:null,draft:limpo(d.draft),enviadas:[],app:{}};DB.pacientes.unshift(p);dbSave();return paraNutri(p)},
+ async dados(id,d){Object.assign(dp(id),d);dbSave()},
+ async rascunho(id,d){dp(id).draft=limpo(d);dbSave()},
+ async enviar(id){const p=dp(id);p.enviadas.unshift({id:'d'+Date.now(),em:new Date().toISOString(),vista:null,data:clone(p.draft)});dbSave()},
+ async apagar(id){DB.pacientes=DB.pacientes.filter(p=>p.id!==id);if(DB.eu===id)DB.eu=null;dbSave()},
+ async convite(id){const p=dp(id);p.convite=geraCod();dbSave();return p.convite},
+ async aceitar(c){const p=DB.pacientes.find(x=>x.convite===c);if(!p)throw new Error('código não encontrado. Confira com seu nutricionista');if(!p.aceito)p.aceito=new Date().toISOString();DB.eu=p.id;dbSave()},
+ async minha(){const p=DB.pacientes.find(x=>x.id===DB.eu);if(!p)return null;const n=DB.nutri||NEX,e=p.enviadas[0];return{nome:p.nome,nutri:{nome:n.nome,crn:n.crn,contato:n.contato},dieta:e?{id:e.id,em:e.em,vista:e.vista,data:clone(e.data)}:null}},
+ async vista(id){for(const p of DB.pacientes)for(const e of p.enviadas)if(e.id===id&&!e.vista)e.vista=new Date().toISOString();dbSave()},
+ async lerApp(){return clone(dp(DB.eu).app||{})},
+ async gravarApp(a){dp(DB.eu).app=clone(a);dbSave()},
+ async desvincular(){const p=dp(DB.eu);p.aceito=null;p.convite=geraCod();DB.eu=null;dbSave()}
+}:{
+ async conta(d){
+  if(d){if(NUTRI)ok(await SB.from('nutricionistas').update({contato:d.contato}).eq('user_id',ME.id));else ok(await SB.from('nutricionistas').insert({user_id:ME.id,nome:d.nome,crn:d.crn,contato:d.contato}))}
+  return ok(await SB.from('nutricionistas').select('nome,crn,contato,aprovado,prefs').eq('user_id',ME.id).maybeSingle())},
+ async prefs(p){ok(await SB.from('nutricionistas').update({prefs:p}).eq('user_id',ME.id))},
+ async pacientes(){const [p,d]=await Promise.all([SB.from('pacientes').select(PCOL).eq('nutri_id',ME.id).order('criado_em',{ascending:false}),SB.from('dietas_enviadas').select('id,paciente_id,enviada_em,vista_em').eq('nutri_id',ME.id).order('enviada_em',{ascending:false})]);const ds=ok(d);return ok(p).map(x=>deBanco(x,ds))},
+ async novo(d){return deBanco(ok(await SB.from('pacientes').insert({nutri_id:ME.id,nome:d.nome,email:d.email||null,telefone:d.tel||null,rascunho:limpo(d.draft)}).select(PCOL).single()),[])},
+ async dados(id,d){ok(await SB.from('pacientes').update({nome:d.nome,email:d.email||null,telefone:d.tel||null}).eq('id',id))},
+ async rascunho(id,d){ok(await SB.from('pacientes').update({rascunho:limpo(d),atualizado_em:new Date().toISOString()}).eq('id',id))},
+ async enviar(id){ok(await SB.rpc('enviar_dieta',{p_paciente:id}))},
+ async apagar(id){ok(await SB.from('pacientes').delete().eq('id',id))},
+ async convite(id){return ok(await SB.rpc('novo_convite',{p_paciente:id}))},
+ async aceitar(c){ok(await SB.rpc('aceitar_convite',{p_codigo:c}))},
+ async minha(){return ok(await SB.rpc('minha_dieta'))},
+ async vista(id){ok(await SB.rpc('marcar_vista',{p_dieta:id}))},
+ async lerApp(){UDATA=await loadState(ME.id)||{};return UDATA.pac||{}},
+ async gravarApp(a){UDATA={...UDATA,pac:a};ok(await SB.from('user_state').upsert({user_id:ME.id,data:UDATA,atualizado_em:new Date().toISOString(),atualizado_por:ME.email}))},
+ async desvincular(){ok(await SB.rpc('desvincular'))}
+};
+const NEX={nome:'Carla Menezes',crn:'CRN-6 12345',contato:'Consultório de exemplo'};
+let UDATA={},PACS=[],DIETA=null,pacT=null,pacPend=null,origem=null;
+const falha=(o,e)=>toast('Não consegui '+o+': '+(e&&e.message||'tente de novo'));
+
+// ---- Menu de baixo, conforme quem está usando ----
+const ICO={};document.querySelectorAll('.tabs a').forEach(a=>ICO[a.getAttribute('href').slice(1)]=a.querySelector('svg').outerHTML);
+const svgI=p=>'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
+ICO.pacientes=svgI('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>');
+ICO.ficha=svgI('<path d="M6 3h9l4 4v14H6z"/><path d="M9.5 12h6M9.5 16h6"/>');
+ICO.conta=svgI('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>');
+const NOMES={inicio:'Início',dieta:'Dieta',calorias:'Calorias',medidas:'Medidas',receitas:'Receitas',admin:'Admin',pacientes:'Pacientes',ficha:'Ficha',conta:'Minha conta'};
+const outroCliente=()=>!!(ME&&TARGET&&TARGET!==ME.id);
+function abas(){
+ if(ROLE==='nutri'&&PAC)return['pacientes','ficha','calorias','dieta','medidas'];
+ if(ROLE==='nutri'&&outroCliente())return['calorias','dieta','medidas','admin'];
+ if(ROLE==='nutri')return['pacientes','conta',...(IS_ADMIN?['admin']:[])];
+ if(ROLE==='paciente')return['inicio','dieta','medidas',...(SB?['receitas']:[])];
+ return['inicio','dieta','calorias','medidas','receitas',...(IS_ADMIN?['admin']:[])];
+}
+function menu(){
+ const A=abas(),t=document.querySelector('.tabs');
+ t.innerHTML=A.map(v=>`<a href="#${v}">${ICO[v]}${NOMES[v]}</a>`).join('');
+ t.style.gridTemplateColumns=`repeat(${A.length},minmax(0,1fr))`;t.classList.toggle('six',A.length>5);
+ document.body.dataset.role=ROLE;
+ $('cbanner').hidden=!(PAC||outroCliente());
+ if(PAC){$('cbt').textContent='Paciente: ';$('cbname').textContent=PAC.nome;$('cback').textContent='Revisar e enviar'}
+ else if(outroCliente()){$('cbt').textContent='Você está vendo a conta de ';$('cbname').textContent=TARGET_NAME;$('cback').textContent='Voltar para minha conta'}
+ $('troca').hidden=!DEMO||ROLE==='direto';
+ $('troca').textContent=ROLE==='paciente'?'Ver como nutricionista':'Trocar de tela';
+ const n=PAC?prim(PAC.nome):'';
+ $('dth').textContent=PAC?'Dieta de '+n:'Monte sua dieta pelas calorias do dia';
+ $('dtp').textContent=PAC?'Escolha as calorias e as refeições e adicione os alimentos. O DietApp calcula a quantidade de cada um.':'Escolha as calorias e as refeições, adicione o que você vai comer e o DietApp calcula a quantidade de cada alimento.';
+ $('nota2').hidden=ROLE!=='direto';
+ $('ct').textContent=PAC?'Calorias de '+n:'Descubra suas calorias';
+ $('ctp').textContent=PAC?'Informe os dados e o objetivo do paciente. O DietApp estima o gasto por dia e sugere a meta; a decisão final é sua.':'Informe seus dados e o objetivo. O DietApp estima quanto seu corpo gasta por dia e sugere a meta de calorias da dieta.';
+ $('usar').textContent=PAC?'Usar esta meta na dieta':'Usar esta meta na minha dieta';
+ $('mt').textContent=PAC?'Medidas de '+n:'Minhas medidas';
+}
+
+// ---- Tela de entrada (demonstração e primeiro acesso) ----
+function entrada(tela,cod){
+ const E=$('start'),v=(id)=>$(id).value.trim();E.hidden=false;
+ const logo=$('login').querySelector('svg').outerHTML,volta='<button class="lnk" type="button" data-e="escolha">Voltar</button>';
+ const T={
+ escolha:`${logo}<h1>DietApp</h1><p>${DEMO?'Demonstração: o nutricionista monta a dieta e o paciente recebe no celular.':'Como você vai usar o DietApp?'}</p>
+  <button class="gbtn" type="button" data-e="nutri">Sou nutricionista</button><button class="gbtn alt" type="button" data-e="convite">Sou paciente, tenho um código</button>
+  ${DEMO?'<small>Os pacientes são fictícios. O que você mexer fica salvo só neste aparelho. Não digite dados de pacientes reais.</small><button class="lnk" type="button" data-e="zerar">Recomeçar a demonstração</button>':'<button class="lnk" type="button" data-e="direto">Quero usar sozinho, sem nutricionista</button>'}`,
+ nutri:`<h1>Conta do nutricionista</h1><p>Seu nome e CRN aparecem na dieta que o paciente recebe.</p><form id="ef" novalidate><label>Nome completo<input id="en" maxlength="80" autocomplete="name" value="${DEMO?esc(NEX.nome):''}"></label><label>CRN (região e número)<input id="ec" maxlength="30" placeholder="ex.: CRN-6 12345" value="${DEMO?esc(NEX.crn):''}"></label><label>Contato para o paciente<input id="et" maxlength="80" placeholder="WhatsApp ou consultório" value="${DEMO?esc(NEX.contato):''}"></label><div class="err" id="eerr" role="alert"></div><button class="gbtn" type="submit">Continuar</button></form>${DEMO?'<small>Já vem preenchido com um exemplo; pode trocar.</small>':''}${volta}`,
+ convite:`<h1>Receber minha dieta</h1><p>Digite o código que seu nutricionista enviou.</p><form id="ef" novalidate><label>Código do convite<input id="eco" maxlength="12" autocomplete="off" autocapitalize="characters" value="${esc(cod||(DEMO?'MARIA234':''))}"></label><label class="ck"><input type="checkbox" id="eok"> <span>Autorizo este nutricionista a guardar e ver meus dados de saúde (medidas e dieta) para montar meu plano alimentar.</span></label><div class="err" id="eerr" role="alert"></div><button class="gbtn" type="submit">Entrar</button></form>${DEMO?'<small>O código de exemplo é da paciente Maria.</small>':''}${volta}`,
+ espera:`${logo}<h1>Cadastro recebido</h1><p>Estamos conferindo seu CRN. Assim que for aprovado, você já pode cadastrar pacientes aqui.</p><button class="gbtn" type="button" data-e="recarrega">Verificar agora</button>`};
+ $('ebox').innerHTML=T[tela];
+ const f=$('ef');if(f)f.addEventListener('submit',async e=>{e.preventDefault();const er=t=>$('eerr').textContent=t,b=f.querySelector('[type=submit]');er('');
+  if(tela==='nutri'){const d={nome:v('en'),crn:v('ec'),contato:v('et')};
+   if(d.nome.length<3)return er('Digite seu nome completo.');if(!/\d{2,}/.test(d.crn))return er('Digite a região e o número do CRN.');
+   b.disabled=true;try{const c=await API.conta(d);if(!c.aprovado){NUTRI=c;return entrada('espera')}await entraNutri(c)}catch(x){er('Não consegui salvar: '+x.message)}b.disabled=false}
+  else{const c=v('eco').toUpperCase().replace(/[^A-Z0-9]/g,'');if(!c)return er('Digite o código.');if(!$('eok').checked)return er('Marque a autorização para continuar.');
+   b.disabled=true;try{await API.aceitar(c);try{sessionStorage.removeItem('convite')}catch(x){}await entraPaciente()}catch(x){er('Não deu certo: '+x.message+'.')}b.disabled=false}
+ });
+}
+$('start').addEventListener('click',async e=>{const b=e.target.closest('[data-e]');if(!b)return;const a=b.dataset.e;
+ if(a==='recarrega')return location.reload();
+ if(a==='zerar'){DB=demoInicial();dbSave();NUTRI=null;toast('Demonstração recomeçada');return entrada('escolha')}
+ if(a==='nutri'&&DEMO&&DB.nutri)return entraNutri(await API.conta());
+ if(a==='direto'){$('start').hidden=true;ROLE='direto';await entraDireto();return}
+ entrada(a)});
+$('troca').addEventListener('click',async()=>{await flushPac();const de=origem;origem=null;PAC=null;
+ if(ROLE==='paciente'){if(!DB.nutri)await API.conta(NEX);await entraNutri(await API.conta());if(de){const p=PACS.find(x=>x.id===de);if(p)abrePac(p.id)}}
+ else{ROLE='direto';menu();entrada('escolha')}});
+
+// ---- Nutricionista ----
+const hashIr=v=>{if(location.hash==='#'+v)route();else location.hash=v};
+async function entraNutri(c){
+ NUTRI={...c,prefs:c.prefs||{}};ROLE='nutri';PAC=null;DIETA=null;LOCAL_ON=false;$('start').hidden=true;
+ try{PACS=await API.pacientes()}catch(e){PACS=[];falha('carregar os pacientes',e)}
+ menu();aplicaTema();hashIr('pacientes');
+}
+const biblioteca=()=>NUTRI&&Array.isArray(NUTRI.prefs.alimentos)?NUTRI.prefs.alimentos:[];
+function guardaAlimento(c){if(ROLE!=='nutri'||!PAC)return;NUTRI.prefs.alimentos=biblioteca().filter(x=>x.n!==c.n).concat([c]);API.prefs(NUTRI.prefs).catch(e=>falha('guardar o alimento',e))}
+function selo(p){const e=p.enviadas[0];
+ if(!e)return['','Dieta ainda não enviada'];if(p.mudou)return['alt','Mudanças não enviadas'];
+ return e.vista?['bom','Paciente viu em '+dtBR(e.vista)]:['','Enviada em '+dtBR(e.em)+', ainda não vista']}
+function renderPacs(){
+ const q=norm($('psearch').value.trim()),L=PACS.filter(p=>!q||norm(p.nome+' '+(p.email||'')).includes(q));
+ $('pcount').textContent=PACS.length===1?'1 paciente':PACS.length+' pacientes';
+ $('plist').innerHTML=L.map(p=>{const [k,t]=selo(p);return `<button class="pc" type="button" data-pac="${esc(p.id)}"><span class="av" aria-hidden="true">${esc(prim(p.nome)[0]||'?')}</span><span><b>${esc(p.nome)}</b><small>${(+p.draft.kcal).toLocaleString('pt-BR')} kcal · ${p.draft.meals.length} refeições${p.aceito?'':' · convite pendente'}</small><em class="${k}">${t}</em></span></button>`}).join('')||`<p class="rmsg">${PACS.length?'Nenhum paciente com esse nome.':'Cadastre seu primeiro paciente para começar.'}</p>`;
+}
+$('psearch').addEventListener('input',renderPacs);
+$('plist').addEventListener('click',e=>{const b=e.target.closest('[data-pac]');if(b)abrePac(b.dataset.pac)});
+async function abrePac(id,v='ficha'){
+ await flushPac();const p=PACS.find(x=>x.id===id);if(!p)return;
+ const d=clone(p.draft);d.custom=d.custom||[];biblioteca().forEach(c=>{if(!d.custom.some(x=>x.n===c.n))d.custom.push(clone(c))});
+ PAC=null;S=normS(d);PAC=p;p.ult=sig(S);if(!p.mudou)p.env=p.ult;swapOpen='';menu();refreshAll(true);hashIr(v);
+}
+const gravaPac=()=>{
+ if(ROLE==='paciente'){APPS={dieta:DIETA&&DIETA.id,meals:S.meals,agua:S.agua,lemb:S.lemb,tema:S.tema};pacPend=()=>API.gravarApp(APPS)}
+ else{if(!PAC)return;const s=sig(S);if(s===PAC.ult)return;PAC.ult=s;PAC.mudou=PAC.enviadas.length?s!==PAC.env:true;const id=PAC.id,d=limpo(S);PAC.draft=d;pacPend=()=>API.rascunho(id,d)}
+ clearTimeout(pacT);if(DEMO)flushPac();else pacT=setTimeout(flushPac,800)};
+async function flushPac(){clearTimeout(pacT);const f=pacPend;pacPend=null;if(!f)return true;try{await f();return true}catch(e){if(!pacPend)pacPend=f;falha('salvar',e);return false}}
+addEventListener('pagehide',()=>{flushPac()});
+let APPS={};
+const recado=()=>`Olá, ${prim(PAC.nome)}! Sua dieta vai chegar pelo DietApp.\n\n1. Abra ${DEMO?'(aqui entra o endereço do app)':location.origin+location.pathname+'?convite='+PAC.convite}\n2. Entre com sua conta Google\n3. Digite o código ${PAC.convite}\n\n${NUTRI.nome}, ${NUTRI.crn}`;
+function renderFicha(){
+ const p=PAC,[k,t]=selo(p),ms=S.medidas.slice().sort((a,b)=>b.d.localeCompare(a.d))[0],lc=ms&&bodyComp(ms),n=S.meals.filter(m=>m.foods.length).length;
+ $('fnome').textContent=p.nome;$('fsel').className=k;$('fsel').textContent=t;
+ $('fsteps').innerHTML=[['calorias','Calorias',S.kcal.toLocaleString('pt-BR')+' kcal','Meta do dia'],['dieta','Dieta',n+' de '+S.meals.length+' refeições','Refeições preenchidas'],['medidas','Medidas',lc?fx(lc.bf)+'% de gordura':ms?fx(ms.p)+' kg':'Sem medição',ms?'Última em '+ms.d.split('-').reverse().join('/'):'Opcional']].map(([h,a,b,c])=>`<a href="#${h}"><span>${a}</span><b>${b}</b><small>${c}</small></a>`).join('');
+ if(document.activeElement!==$('fobs'))$('fobs').value=S.obs||'';$('ftro').checked=S.trocas!==false;
+ $('fenv').textContent=p.enviadas.length?(p.mudou?'Enviar dieta atualizada':'Enviar de novo'):'Enviar dieta ao paciente';
+ $('fconv').innerHTML=p.aceito?`<h3>Paciente conectado</h3><p>${esc(prim(p.nome))} aceitou o convite em ${dtBR(p.aceito)} e recebe a dieta assim que você enviar.</p>`:`<h3>Convite para o paciente</h3><p>Envie este código. Ele vale para uma pessoa só${DEMO?'':', por 30 dias'}.</p><div class="cod">${esc(p.convite)}</div><div class="acts"><button class="btn ghost" type="button" data-f="copiar">Copiar mensagem</button><a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/${foneBR(p.tel)}?text=${encodeURIComponent(recado())}">Abrir no WhatsApp</a>${DEMO?'':'<button class="lnk" type="button" data-f="novo">Gerar outro código</button>'}</div>`;
+ $('fhist').innerHTML=p.enviadas.length?p.enviadas.map(e=>`<li><b>${dtBR(e.em)}</b><span>${e.vista?'Vista em '+dtBR(e.vista):'Ainda não vista'}</span></li>`).join(''):'<li><span>Nenhum envio ainda.</span></li>';
+ $('fver').hidden=!DEMO;$('fver').disabled=!p.enviadas.length;
+}
+const foneBR=t=>{const d=String(t||'').replace(/\D/g,'');return d.length===10||d.length===11?'55'+d:d.length>11?d:''};
+$('fobs').addEventListener('input',e=>{S.obs=e.target.value.slice(0,1500);save();selar()});
+$('ftro').addEventListener('change',e=>{S.trocas=e.target.checked;save();selar()});
+const selar=()=>{const [k,t]=selo(PAC);$('fsel').className=k;$('fsel').textContent=t;if(PAC.enviadas.length)$('fenv').textContent=PAC.mudou?'Enviar dieta atualizada':'Enviar de novo'};
+$('fenv').addEventListener('click',async e=>{const vaz=S.meals.filter(m=>!m.foods.length).map(m=>m.n),er=$('ferr');er.textContent='';
+ if(vaz.length)return er.textContent='Falta colocar alimentos em: '+vaz.join(', ')+'. Preencha ou diminua o número de refeições na aba Dieta.';
+ const b=e.currentTarget,p=PAC;b.disabled=true;
+ try{if(await flushPac()){await API.enviar(p.id);p.enviadas.unshift({id:'novo',em:new Date().toISOString(),vista:null});p.mudou=false;p.env=p.ult;toast('Dieta enviada para '+prim(p.nome));if(PAC===p)renderFicha()}}catch(x){falha('enviar',x)}
+ b.disabled=false});
+$('fver').addEventListener('click',async()=>{await flushPac();origem=PAC.id;const p=dp(PAC.id);if(!p.aceito)p.aceito=new Date().toISOString();DB.eu=p.id;dbSave();await entraPaciente()});
+$('fconv').addEventListener('click',async e=>{const b=e.target.closest('[data-f]');if(!b)return;
+ if(b.dataset.f==='copiar'){try{await navigator.clipboard.writeText(recado());toast('Mensagem copiada')}catch(x){toast('Não consegui copiar neste navegador')}}
+ else try{PAC.convite=await API.convite(PAC.id);renderFicha();toast('Código novo gerado')}catch(x){falha('gerar o código',x)}});
+$('fdel').addEventListener('click',async e=>{const b=e.currentTarget;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Toque de novo para excluir tudo';setTimeout(()=>{b.dataset.sure='';b.textContent='Excluir paciente'},4000);return}
+ try{clearTimeout(pacT);pacPend=null;await API.apagar(PAC.id);PACS=PACS.filter(p=>p!==PAC);PAC=null;b.dataset.sure='';b.textContent='Excluir paciente';menu();hashIr('pacientes');toast('Paciente excluído')}catch(x){falha('excluir',x)}});
+let edita=null;
+function abreForm(p){edita=p;$('pft').textContent=p?'Editar dados':'Novo paciente';$('pfn').value=p?p.nome:'';$('pfe').value=p?p.email||'':'';$('pfw').value=p?p.tel||'':'';$('pferr').textContent='';$('pfbl').hidden=!!p;
+ $('pfb').innerHTML='<option value="branca">Dieta em branco</option><option value="modelo">Dieta de exemplo (café, lanches, almoço e jantar)</option>'+PACS.map(x=>`<option value="${esc(x.id)}">Copiar a dieta de ${esc(x.nome)}</option>`).join('');$('pov').hidden=false;$('pfn').focus()}
+$('pnovo').addEventListener('click',()=>abreForm(null));$('fedit').addEventListener('click',()=>abreForm(PAC));
+$('pfc').addEventListener('click',()=>$('pov').hidden=true);
+$('pov').addEventListener('keydown',e=>{if(e.key==='Escape')$('pov').hidden=true});
+$('pform').addEventListener('submit',async e=>{e.preventDefault();const d={nome:$('pfn').value.trim(),email:$('pfe').value.trim(),tel:$('pfw').value.trim()},b=$('pfs');
+ if(d.nome.length<2)return $('pferr').textContent='Digite o nome do paciente.';b.disabled=true;
+ try{if(edita){await API.dados(edita.id,d);Object.assign(edita,d);$('pov').hidden=true;menu();renderFicha()}
+  else{const o=$('pfb').value,q=PACS.find(x=>x.id===o);let dr=o==='modelo'?modelo():branca();if(q){const c=clone(q.draft);dr={...dr,kcal:c.kcal,dist:c.dist,meals:c.meals,custom:c.custom||[],trocas:c.trocas}}
+   const p=await API.novo({...d,draft:dr});PACS.unshift(p);$('pov').hidden=true;await abrePac(p.id);toast(prim(d.nome)+' cadastrado')}
+ }catch(x){$('pferr').textContent='Não consegui salvar: '+x.message}b.disabled=false});
+function renderConta(){$('cn').value=NUTRI.nome;$('cc').value=NUTRI.crn;$('cw').value=NUTRI.contato||'';$('cn').disabled=$('cc').disabled=!DEMO;$('cnote').textContent=DEMO?'Na demonstração, tudo fica salvo só neste aparelho.':'Nome e CRN foram conferidos no cadastro. Para mudar, fale com o suporte.'}
+$('cform').addEventListener('submit',async e=>{e.preventDefault();const d={nome:$('cn').value.trim(),crn:$('cc').value.trim(),contato:$('cw').value.trim()};if(d.nome.length<3||!/\d{2,}/.test(d.crn))return toast('Confira o nome e o CRN');
+ try{NUTRI={...NUTRI,...await API.conta(d)};toast('Dados salvos')}catch(x){falha('salvar',x)}});
+
+// ---- Paciente ----
+async function entraPaciente(){
+ let r;try{r=await API.minha()}catch(e){falha('abrir sua dieta',e);return entrada('convite')}
+ if(!r)return entrada('convite');
+ MEUNUTRI=r;ROLE='paciente';PAC=null;LOCAL_ON=false;$('start').hidden=true;swapOpen='';
+ try{APPS=await API.lerApp()||{}}catch(e){APPS={}}
+ DIETA=r.dieta;const d=DIETA?clone(DIETA.data):branca();
+ if(DIETA&&APPS.dieta===DIETA.id&&Array.isArray(APPS.meals)&&d.trocas!==false)d.meals=clone(APPS.meals);
+ d.agua=APPS.agua;d.lemb=APPS.lemb;d.tema=APPS.tema;S=normS(d);
+ if(DIETA&&!DIETA.vista&&!origem){API.vista(DIETA.id).catch(()=>{})}
+ menu();refreshAll(true);aplicaTema();hashIr('inicio');if(SB)loadRecs();
+}
+const trocou=()=>DIETA&&JSON.stringify(ordena(S.meals))!==JSON.stringify(ordena(DIETA.data.meals));
+function renderPresc(){
+ if(ROLE!=='paciente')return;const n=MEUNUTRI.nutri;
+ const h=`<p class="por">Dieta montada por <b>${esc(n.nome)}</b>, ${esc(n.crn)}${DIETA?', enviada em '+dtBR(DIETA.em):''}${n.contato?'<br>Contato: '+esc(n.contato):''}</p>`;
+ $('presc').innerHTML=DIETA?`<h1>Sua dieta</h1>${h}${S.obs?`<h2>Orientações</h2><p class="ob">${esc(S.obs)}</p>`:''}${trocou()?'<p>Você trocou alimentos desta dieta.</p><button class="btn" type="button" id="orig">Voltar à dieta original</button>':''}`:`<h1>Sua dieta está a caminho</h1><p>${esc(n.nome)} ainda está montando seu plano. Ele aparece aqui assim que for enviado.</p>`;
+ $('hpro').innerHTML=(DIETA?h:`<p class="por">${esc(n.nome)} ainda está montando sua dieta. Ela aparece aqui assim que for enviada.</p>`)+'<button class="lnk" type="button" id="desv">Parar de compartilhar com este nutricionista</button>';
+}
+document.addEventListener('click',async e=>{
+ if(e.target.id==='orig'){swapOpen='';change(()=>S.meals=clone(DIETA.data.meals));toast('Dieta original de volta')}
+ if(e.target.id==='desv'){const b=e.target;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Toque de novo para confirmar';return}
+  try{await flushPac();await API.desvincular();if(DEMO){ROLE='direto';menu();entrada('escolha')}else location.reload()}catch(x){falha('desvincular',x)}}
+});
 // ---- Receitas ----
 const rmsg=t=>{const l=$('rlist');l.innerHTML='';const p=document.createElement('p');p.className='rmsg';p.textContent=t;l.append(p)};
 function linkName(u){try{const h=new URL(u).hostname;return /youtu/.test(h)?'YouTube':/instagram/.test(h)?'Instagram':/tiktok/.test(h)?'TikTok':h.replace(/^www\./,'')}catch(e){return 'o site'}}
@@ -1214,7 +1585,7 @@ $('rlist').addEventListener('click',async e=>{const b=e.target.closest('[data-rd
 });
 if(!SB)loadRecs();
 
-route();
+if(DEMO){menu();route();entrada('escolha')}else{menu();route()}
 }
 </script>
 </body>

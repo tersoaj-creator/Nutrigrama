@@ -6,7 +6,7 @@ App de dieta: calcula os gramas de cada alimento pelas calorias do dia, com troc
 - `config.js`: endereço e chave pública do Supabase.
 - `supabase/schema.sql`: banco de dados e regras de segurança.
 
-Sem `config.js` preenchido, o app abre em **modo demonstração** (sem login, salva só no aparelho).
+Sem `config.js` preenchido, o app abre na **demonstração para nutricionistas** (pacientes fictícios, sem login, salva só no aparelho).
 
 ## Como colocar no ar (uma vez só)
 
@@ -29,8 +29,10 @@ Sem `config.js` preenchido, o app abre em **modo demonstração** (sem login, sa
 Pronto: abra o endereço, entre com Google e o app está no ar. Para instalar no celular, abra o endereço no navegador e use **Adicionar à tela inicial**.
 
 ## Quem acessa o quê
-- **Clientes**: entram com qualquer conta Google e veem só a própria dieta, medidas e as receitas.
-- **Administradores** (os e-mails da tabela `admins`): veem a aba **Admin**, com a lista de clientes; podem abrir a conta de um cliente e ajustar dieta e medidas, e publicar ou apagar receitas.
+- **Nutricionistas**: entram com Google, informam nome e CRN e esperam a aprovação de um administrador. Depois cadastram pacientes, montam a dieta e enviam. Cada um vê só os próprios pacientes.
+- **Pacientes**: entram com Google, digitam o código do convite e autorizam o uso dos dados. Veem só a última dieta enviada, nunca o rascunho.
+- **Quem usa sozinho**: entra com Google e monta a própria dieta, sem nutricionista.
+- **Administradores** (os e-mails da tabela `admins`): aprovam ou suspendem nutricionistas, ajudam quem usa sozinho e publicam receitas. Não veem os pacientes dos nutricionistas.
 - Para incluir outro administrador, rode no SQL Editor: `insert into admins (email, nome) values ('email@gmail.com', 'Nome');`
 
 ## Cuidados
