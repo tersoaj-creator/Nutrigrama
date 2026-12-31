@@ -362,6 +362,9 @@ body.vazio .tiles{margin-top:16px}
 .scroll{overflow-x:auto}
 .toast{width:max-content;max-width:min(92vw,480px)}
 body.naficha #cbanner{display:none}
+.fdc{margin-top:16px}.fdc .ph{margin:0}
+.fdd{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr));gap:12px;margin:0}.fdd dt{font-size:13px;color:var(--mute)}.fdd dd{margin:0;font-weight:600}.fdd .no{color:var(--tom-ink)}
+.pf2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.dlg h3{font-size:18px;margin-top:4px}
 .fg{align-items:start}.f2c{display:grid;gap:14px}
 @media(min-width:900px){body[data-role=nutri] .tabs{width:min(100%,1080px)}}
 body[data-role=paciente] main{display:flex;flex-direction:column}
@@ -406,8 +409,9 @@ body[data-role=paciente] .dtop{order:1;margin:18px 0 0}body[data-role=paciente] 
  <div class="plist" id="plist"></div>
 </div></section>
 <section class="soon" data-view="ficha" aria-labelledby="fnome" hidden><div class="wrap">
- <div class="ph"><h2 id="fnome"></h2><button class="btn ghost" id="fedit" type="button">Editar dados</button></div>
+ <div class="ph"><h2 id="fnome"></h2></div>
  <em id="fsel"></em>
+ <div class="cx fdc"><div class="ph"><h3>Dados do paciente</h3><button class="btn ghost" id="fedit" type="button"></button></div><dl class="fdd" id="fdd"></dl></div>
  <div class="fsteps" id="fsteps"></div>
  <div class="fg">
   <div class="cx">
@@ -430,6 +434,18 @@ body[data-role=paciente] .dtop{order:1;margin:18px 0 0}body[data-role=paciente] 
 <div class="ov" id="pov" hidden><form class="dlg" id="pform" role="dialog" aria-modal="true" aria-labelledby="pft" novalidate>
  <h2 id="pft"></h2>
  <label class="fl">Nome<input id="pfn" maxlength="80" autocomplete="off"></label>
+ <div class="pf2">
+  <label class="fl">Sexo<select id="pfsx"><option value="f">Feminino</option><option value="m">Masculino</option></select></label>
+  <label class="fl">Idade (anos)<input id="pfa" type="number" inputmode="numeric" min="15" max="90"></label>
+  <label class="fl">Peso (kg)<input id="pfp" type="number" inputmode="decimal" min="35" max="250" step="0.1"></label>
+  <label class="fl">Altura (cm)<input id="pfh" type="number" inputmode="numeric" min="130" max="220"></label>
+ </div>
+ <label class="fl">Objetivo<select id="pfob"></select></label>
+ <label class="fl">Atividade física<select id="pfat"></select></label>
+ <h3>Medidas em cm (opcional)</h3>
+ <p>Ficam salvas como a medição de hoje. As dobras cutâneas são preenchidas na aba Medidas.</p>
+ <div class="pf2" id="pfcir"></div>
+ <h3>Contato e dieta</h3>
  <label class="fl">E-mail (opcional)<input id="pfe" type="email" maxlength="120" autocomplete="off"></label>
  <label class="fl">WhatsApp com DDD (opcional)<input id="pfw" type="tel" maxlength="20" autocomplete="off"></label>
  <label class="fl" id="pfbl">Começar com<select id="pfb"></select></label>
@@ -775,7 +791,7 @@ function render(){
  const ek=T.p*4+T.c*4+T.g*9||1;
  $('macros').innerHTML=[['Proteínas',T.p,T.p*4,'var(--p)'],['Carboidratos',T.c,T.c*4,'var(--c)'],['Gorduras',T.g,T.g*9,'var(--g)']].map(([n,g,k,col])=>
   `<div class="mrow"><span>${n}</span><div class="bar"><i style="width:${(k/ek*100).toFixed(1)}%;background:${col}"></i></div><em>${Math.round(g)} g<small>${S.prof.p>0?fx(g/S.prof.p,1)+' g/kg':''}</small></em></div>`).join('')+
-  `<div style="font-size:13px;color:var(--mute)">${Math.round(T.p*4/ek*100)}% proteína · ${Math.round(T.c*4/ek*100)}% carboidrato · ${Math.round(T.g*9/ek*100)}% gordura. Por kg de peso (${fx(S.prof.p,1)} kg): ${fx(T.p/S.prof.p,1)} g de proteína, ${fx(T.c/S.prof.p,1)} g de carboidrato e ${fx(T.g/S.prof.p,1)} g de gordura. Referência para quem treina: proteína 1,6 a 2,2 g/kg e gordura 0,8 a 1 g/kg.</div>`;
+  `<div style="font-size:13px;color:var(--mute)">${Math.round(T.p*4/ek*100)}% proteína · ${Math.round(T.c*4/ek*100)}% carboidrato · ${Math.round(T.g*9/ek*100)}% gordura.${S.prof.p>0?` Por kg de peso (${fx(S.prof.p,1)} kg): ${fx(T.p/S.prof.p,1)} g de proteína, ${fx(T.c/S.prof.p,1)} g de carboidrato e ${fx(T.g/S.prof.p,1)} g de gordura. Referência para quem treina: proteína 1,6 a 2,2 g/kg e gordura 0,8 a 1 g/kg.`:''}</div>`;
  $('mbar').innerHTML=R.map((r,i)=>`<div style="flex:${Math.max(r.pct,1)}" title="${esc(S.meals[i].n)}">${Math.round(r.pct)}%</div>`).join('');
  $('meals').innerHTML=R.map((r,i)=>{const m=S.meals[i];
   let warn='';
@@ -865,7 +881,7 @@ function prof(){const P=S.prof,T=tmbAll();
 function renderCalc(){
  const P=S.prof;
  document.querySelectorAll('#sexo button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===P.s));
- $('idade').value=P.a;$('peso').value=P.p;$('altura').value=P.h;$('ativ').value=P.f;$('obj').value=P.o;$('tmbf').value=P.fm||'mifflin';
+ $('idade').value=P.a||'';$('peso').value=P.p||'';$('altura').value=P.h||'';$('ativ').value=P.f;$('obj').value=P.o;$('tmbf').value=P.fm||'mifflin';
  const ok=P.a>=15&&P.a<=90&&P.p>=35&&P.p<=250&&P.h>=130&&P.h<=220;
  if(!ok){$('steps').innerHTML='';$('meta').textContent='–';$('rsub').textContent='Confira os dados: idade de 15 a 90 anos, peso de 35 a 250 kg e altura de 130 a 220 cm.';$('usar').disabled=true;return}
  $('usar').disabled=false;
@@ -907,7 +923,7 @@ const PROTS={'7':'Jackson & Pollock 7 dobras','3':'Jackson & Pollock 3 dobras',p
 const keysFor=(prot,sx)=>({'7':['tr','ab','se','ax','cx','pe','si'],'3':sx==='m'?['pe','ab','cx']:['tr','si','cx'],petroski:sx==='m'?['se','tr','si','pm']:['ax','si','cx','pm'],guedes:sx==='m'?['tr','si','ab']:['cx','si','se'],durnin:['bi','tr','se','si'],faulkner:['tr','se','si','ab']})[prot]||[];
 const DW={m:[[19,1.1620,0.0630],[29,1.1631,0.0632],[39,1.1422,0.0544],[49,1.1620,0.0700],[200,1.1715,0.0779]],f:[[19,1.1549,0.0678],[29,1.1599,0.0717],[39,1.1423,0.0632],[49,1.1333,0.0612],[200,1.1339,0.0645]]};
 function densBF(prot,dob,sx,a,p,h){
- const k=keysFor(prot,sx);if(!k.length||!k.every(x=>dob[x]>0))return null;
+ const k=keysFor(prot,sx);if(!(a>0)||!k.length||!k.every(x=>dob[x]>0))return null;
  const X=k.reduce((s,x)=>s+dob[x],0),man=sx==='m',lg=Math.log10(X);let D,bf;
  if(prot==='7')D=man?1.112-0.00043499*X+0.00000055*X*X-0.00028826*a:1.097-0.00046971*X+0.00000056*X*X-0.00012828*a;
  else if(prot==='3')D=man?1.10938-0.0008267*X+0.0000016*X*X-0.0002574*a:1.0994921-0.0009929*X+0.0000023*X*X-0.0001392*a;
@@ -954,13 +970,13 @@ function renderMed(){
   <div><span>Massa residual</span><b>${fx(o.res)} kg</b></div><div><span>Densidade</span><b>${fx(o.D,3)}</b></div></div>`;
  }else{
   const falta=DOB.filter(x=>useD().includes(x[0])&&!(M.dob[x[0]]>0)).map(x=>x[1].toLowerCase());
-  h+=`<div class="meta"><b>–</b><span>% de gordura</span></div><div class="sub" style="font-size:15px;color:var(--mute)">${M.p>0?'Falta preencher a dobra: '+falta.join(', ')+'.':'Informe o peso e as dobras.'}</div>`;
+  h+=`<div class="meta"><b>–</b><span>% de gordura</span></div><div class="sub" style="font-size:15px;color:var(--mute)">${!(S.prof.a>0)?'Preencha primeiro a idade, em Calorias.':M.p>0?'Falta preencher a dobra: '+falta.join(', ')+'.':'Informe o peso e as dobras.'}</div>`;
  }
  const ex=[o.imc!=null&&`IMC ${fx(o.imc)} (${o.imcC})`,o.rcq!=null&&`RCQ ${fx(o.rcq,2)} (risco ${o.rcqC.toLowerCase()})`,o.cmb!=null&&`CMB ${fx(o.cmb)} cm (${o.cmbC.toLowerCase()})`].filter(Boolean);
  if(ex.length)h+=`<div class="sub" style="font-size:14px;color:var(--mute)">${ex.join(' · ')}</div>`;
  const cmp=Object.keys(PROTS).map(k=>[k,M.p>0?densBF(k,M.dob,S.prof.s,S.prof.a,M.p,M.h||S.prof.h):null]).filter(x=>x[1]);
  if(cmp.length>1)h+=`<div class="pcmp"><b>Comparação dos protocolos</b>${cmp.map(([k,r])=>`<div class="${k===M.prot?'on':''}"><span>${PROTS[k]}</span><span>${fx(r.bf)}% · MLG ${fx(M.p*(1-r.bf/100))} kg</span></div>`).join('')}</div>`;
- h+=`<div class="sub" style="font-size:13px;color:var(--mute)">${PROTS[M.prot]} (${keysFor(M.prot,S.prof.s).map(k=>DOB.find(x=>x[0]===k)[1].toLowerCase()).join(', ')})${M.prot==='faulkner'?', % de gordura direto':' e fórmula de Siri'}, para ${man?'homem':'mulher'} de ${S.prof.a} anos. Massa residual de Würch; CMB comparada ao percentil 50 de Frisancho; risco por RCQ pela tabela de Bray (idade e sexo). São estimativas: a precisão depende de quem mede.</div>`;
+ h+=`<div class="sub" style="font-size:13px;color:var(--mute)">${PROTS[M.prot]} (${keysFor(M.prot,S.prof.s).map(k=>DOB.find(x=>x[0]===k)[1].toLowerCase()).join(', ')})${M.prot==='faulkner'?', % de gordura direto':' e fórmula de Siri'}, para ${man?'homem':'mulher'}${S.prof.a>0?' de '+S.prof.a+' anos':''}. Massa residual de Würch; CMB comparada ao percentil 50 de Frisancho; risco por RCQ pela tabela de Bray (idade e sexo). São estimativas: a precisão depende de quem mede.</div>`;
  $('mres').innerHTML=h;
  const H=S.medidas.slice().sort((a,b)=>a.d.localeCompare(b.d)),A=H.map(analyze);
  if(!H.length){$('mhist').innerHTML='<p style="color:var(--mute);margin:0">Nenhuma medição salva ainda. Preencha os campos acima e toque em “Salvar medição”.</p>';return}
@@ -982,6 +998,7 @@ $('mprot').addEventListener('change',e=>{M.prot=e.target.value;renderMedInputs()
 $('mclear').addEventListener('click',()=>{M={d:today(),p:S.prof.p,h:S.prof.h,prot:M.prot,dob:{},cir:{}};renderMedInputs();renderMed()});
 $('msave').addEventListener('click',()=>{
  if(!(M.p>0))return toast('Informe o peso antes de salvar');
+ if(!(S.prof.a>0))return toast('Preencha a idade em Calorias antes de salvar');
  const u=useD(),rec={d:M.d,p:M.p,h:M.h||S.prof.h,s:S.prof.s,a:S.prof.a,prot:M.prot,dob:Object.fromEntries(Object.entries(M.dob).filter(([k,v])=>v>0)),cir:Object.fromEntries(Object.entries(M.cir).filter(([k,v])=>v>0))};
  push();S.medidas=S.medidas.filter(m=>m.d!==rec.d);S.medidas.push(rec);S.prof.p=M.p;if(M.h>0)S.prof.h=M.h;save();renderCalc();renderMed();toast('Medição salva');
 });
@@ -1239,7 +1256,7 @@ const CFG=window.NG_CONFIG||{};
 const SB=!DEMO?window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey):null;
 let ME=null,IS_ADMIN=false,TARGET=null,TARGET_NAME='',OWN=null,saveT=null,RECS=[],canPost=false;
 const normS=x=>{const d=sample();if(!x||!Array.isArray(x.meals))x=d;if(!x.prof)x.prof={...P0};if(!Array.isArray(x.custom))x.custom=[];if(!Array.isArray(x.medidas))x.medidas=[];if(!x.kcal)x.kcal=2000;if(!x.dist)x.dist='padrao';usaCustom(x.custom);x.meals.forEach(m=>{m.foods=(m.foods||[]).filter(f=>byName[f[0]])});return x};
-function refreshAll(semRota){hist=[];M={d:today(),p:S.prof.p,h:S.prof.h,prot:'7',dob:{},cir:{}};renderMedInputs();renderCalc();render();if(!semRota)route()}
+function refreshAll(semRota){hist=[];const hj=S.medidas.find(m=>m.d===today());M=hj?{d:hj.d,p:hj.p,h:hj.h,prot:hj.prot,dob:{...hj.dob},cir:{...hj.cir}}:{d:today(),p:S.prof.p,h:S.prof.h,prot:'7',dob:{},cir:{}};renderMedInputs();renderCalc();render();if(!semRota)route()}
 let PEND=null;
 async function flushSave(){clearTimeout(saveT);if(!PEND)return;const {id,data}=PEND;PEND=null;const {error}=await SB.from('user_state').upsert({user_id:id,data,atualizado_em:new Date().toISOString(),atualizado_por:ME.email});if(error)toast('Não consegui salvar na nuvem: '+error.message)}
 remoteSave=()=>{if(PAC||ROLE==='paciente')return gravaPac();if(ROLE==='nutri'&&!outroCliente())return;if(!SB||!ME||!TARGET)return;if(PEND&&PEND.id!==TARGET)flushSave();PEND={id:TARGET,data:JSON.parse(JSON.stringify(S))};clearTimeout(saveT);saveT=setTimeout(flushSave,800)};
@@ -1321,8 +1338,11 @@ const isoMenos=n=>new Date(Date.now()-n*864e5).toISOString();
 const dtBR=i=>new Date(i).toLocaleDateString('pt-BR');
 const prim=n=>String(n||'').trim().split(/\s+/)[0]||'';
 const geraCod=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[b%31]).join('');
-const branca=()=>{const s=sample();s.meals.forEach(m=>m.foods=[]);return{...s,prof:{...P0},custom:[],medidas:[],obs:'',trocas:true}};
-const modelo=()=>({...sample(),prof:{...P0},custom:[],medidas:[],obs:'',trocas:true});
+// Paciente novo começa sem idade, peso e altura: o nutricionista preenche.
+const PN={...P0,a:0,p:0,h:0};
+const dadosOk=P=>P.a>=15&&P.a<=90&&P.p>=35&&P.p<=250&&P.h>=130&&P.h<=220;
+const branca=()=>{const s=sample();s.meals.forEach(m=>m.foods=[]);return{...s,prof:{...PN},custom:[],medidas:[],obs:'',trocas:true}};
+const modelo=()=>({...sample(),prof:{...PN},custom:[],medidas:[],obs:'',trocas:true});
 function demoInicial(){
  const med=(n,p,tr,si,cx,cint,quad)=>({d:diaMenos(n),p,h:164,s:'f',a:34,prot:'3',dob:{tr,si,cx},cir:{cint,quad}});
  const maria={...modelo(),kcal:1600,prof:{s:'f',a:34,p:68.4,h:164,f:'1.375',o:'-0.2'},medidas:[med(62,72.1,24,22,31,84,104),med(31,70,22,20,29,81.5,102.5),med(3,68.4,20.5,18,27.5,79,101)],obs:'Beba água entre as refeições. Se sentir fome à noite, antecipe o jantar em 30 minutos.'};
@@ -1481,6 +1501,9 @@ const recado=()=>`Olá, ${prim(PAC.nome)}! Sua dieta vai chegar pelo DietApp.\n\
 function renderFicha(){
  const p=PAC,[k,t]=selo(p),ms=S.medidas.slice().sort((a,b)=>b.d.localeCompare(a.d))[0],lc=ms&&bodyComp(ms),n=S.meals.filter(m=>m.foods.length).length;
  $('fnome').textContent=p.nome;$('fsel').className=k;$('fsel').textContent=t;
+ const P=S.prof,bom=dadosOk(P),fal='<span class="no">Falta preencher</span>';
+ $('fedit').textContent=bom?'Editar dados':'Preencher dados';
+ $('fdd').innerHTML=[['Sexo',P.s==='m'?'Masculino':'Feminino'],['Idade',P.a>0?P.a+' anos':fal],['Peso',P.p>0?fx(P.p)+' kg':fal],['Altura',P.h>0?P.h+' cm':fal],...(bom?[['IMC',fx(P.p/((P.h/100)**2))]]:[]),['Objetivo',rot('obj',P.o)],['Atividade',rot('ativ',P.f)]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
  $('fsteps').innerHTML=[['calorias','Calorias',S.kcal.toLocaleString('pt-BR')+' kcal','Meta do dia'],['dieta','Dieta',n+' de '+S.meals.length+' refeições','Refeições preenchidas'],['medidas','Medidas',lc?fx(lc.bf)+'% de gordura':ms?fx(ms.p)+' kg':'Sem medição',ms?'Última em '+ms.d.split('-').reverse().join('/'):'Opcional']].map(([h,a,b,c])=>`<a href="#${h}"><span>${a}</span><b>${b}</b><small>${c}</small></a>`).join('');
  if(document.activeElement!==$('fobs'))$('fobs').value=S.obs||'';$('ftro').checked=S.trocas!==false;
  $('fenv').textContent=p.enviadas.length?(p.mudou?'Enviar dieta atualizada':'Enviar de novo'):'Enviar dieta ao paciente';
@@ -1488,11 +1511,13 @@ function renderFicha(){
  $('fhist').innerHTML=p.enviadas.length?p.enviadas.map(e=>`<li><b>${dtBR(e.em)}</b><span>${e.vista?'Vista em '+dtBR(e.vista):'Ainda não vista'}</span></li>`).join(''):'<li><span>Nenhum envio ainda.</span></li>';
  $('fver').hidden=!DEMO;$('fver').disabled=!p.enviadas.length;
 }
+const rot=(id,v)=>esc(([...$(id).options].find(o=>o.value===String(v))||{}).textContent||'').split(':')[0];
 const foneBR=t=>{const d=String(t||'').replace(/\D/g,'');return d.length===10||d.length===11?'55'+d:d.length>11?d:''};
 $('fobs').addEventListener('input',e=>{S.obs=e.target.value.slice(0,1500);save();selar()});
 $('ftro').addEventListener('change',e=>{S.trocas=e.target.checked;save();selar()});
 const selar=()=>{const [k,t]=selo(PAC);$('fsel').className=k;$('fsel').textContent=t;if(PAC.enviadas.length)$('fenv').textContent=PAC.mudou?'Enviar dieta atualizada':'Enviar de novo'};
 $('fenv').addEventListener('click',async e=>{const vaz=S.meals.filter(m=>!m.foods.length).map(m=>m.n),er=$('ferr');er.textContent='';
+ if(!dadosOk(S.prof))return er.textContent='Preencha idade, peso e altura em “Dados do paciente” antes de enviar.';
  if(vaz.length)return er.textContent='Falta colocar alimentos em: '+vaz.join(', ')+'. Preencha ou diminua o número de refeições na aba Dieta.';
  const b=e.currentTarget,p=PAC;b.disabled=true;
  try{if(await flushPac()){await API.enviar(p.id);p.enviadas.unshift({id:'novo',em:new Date().toISOString(),vista:null});p.mudou=false;p.env=p.ult;toast('Dieta enviada para '+prim(p.nome));if(PAC===p)renderFicha()}}catch(x){falha('enviar',x)}
@@ -1504,15 +1529,27 @@ $('fconv').addEventListener('click',async e=>{const b=e.target.closest('[data-f]
 $('fdel').addEventListener('click',async e=>{const b=e.currentTarget;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Toque de novo para excluir tudo';setTimeout(()=>{b.dataset.sure='';b.textContent='Excluir paciente'},4000);return}
  try{clearTimeout(pacT);pacPend=null;await API.apagar(PAC.id);PACS=PACS.filter(p=>p!==PAC);PAC=null;b.dataset.sure='';b.textContent='Excluir paciente';menu();hashIr('pacientes');toast('Paciente excluído')}catch(x){falha('excluir',x)}});
 let edita=null;
-function abreForm(p){edita=p;$('pft').textContent=p?'Editar dados':'Novo paciente';$('pfn').value=p?p.nome:'';$('pfe').value=p?p.email||'':'';$('pfw').value=p?p.tel||'':'';$('pferr').textContent='';$('pfbl').hidden=!!p;
+function abreForm(p){edita=p;$('pft').textContent=p?'Editar dados':'Novo paciente';$('pfn').value=p?p.nome:'';$('pfe').value=p?p.email||'':'';$('pfw').value=p?p.tel||'':'';$('pferr').textContent='';const P=p?S.prof:PN,hj=p&&S.medidas.find(m=>m.d===today());$('pfsx').value=P.s;$('pfa').value=P.a||'';$('pfp').value=P.p||'';$('pfh').value=P.h||'';
+ $('pfob').innerHTML=$('obj').innerHTML;$('pfat').innerHTML=$('ativ').innerHTML;$('pfob').value=P.o;$('pfat').value=P.f;
+ $('pfcir').innerHTML=CIR.map(([k,n])=>`<label class="fl">${n}<input type="number" inputmode="decimal" min="0" max="250" step="0.1" id="pfm-${k}" value="${hj&&hj.cir[k]||''}"></label>`).join('');$('pform').scrollTop=0;$('pfbl').hidden=!!p;
  $('pfb').innerHTML='<option value="branca">Dieta em branco</option><option value="modelo">Dieta de exemplo (café, lanches, almoço e jantar)</option>'+PACS.map(x=>`<option value="${esc(x.id)}">Copiar a dieta de ${esc(x.nome)}</option>`).join('');$('pov').hidden=false;$('pfn').focus()}
 $('pnovo').addEventListener('click',()=>abreForm(null));$('fedit').addEventListener('click',()=>abreForm(PAC));
 $('pfc').addEventListener('click',()=>$('pov').hidden=true);
 $('pov').addEventListener('keydown',e=>{if(e.key==='Escape')$('pov').hidden=true});
 $('pform').addEventListener('submit',async e=>{e.preventDefault();const d={nome:$('pfn').value.trim(),email:$('pfe').value.trim(),tel:$('pfw').value.trim()},b=$('pfs');
- if(d.nome.length<2)return $('pferr').textContent='Digite o nome do paciente.';b.disabled=true;
- try{if(edita){await API.dados(edita.id,d);Object.assign(edita,d);$('pov').hidden=true;menu();renderFicha()}
+ if(d.nome.length<2)return $('pferr').textContent='Digite o nome do paciente.';
+ const np={a:numv($('pfa').value)||0,p:numv($('pfp').value)||0,h:numv($('pfh').value)||0};
+ for(const [k,mn,mx,t] of [['a',15,90,'A idade precisa estar entre 15 e 90 anos.'],['p',35,250,'O peso precisa estar entre 35 e 250 kg.'],['h',130,220,'A altura precisa estar entre 130 e 220 cm.']])if(np[k]&&(np[k]<mn||np[k]>mx))return $('pferr').textContent=t;
+ const cir=Object.fromEntries(CIR.map(([k])=>[k,numv($('pfm-'+k).value)]).filter(x=>x[1]));
+ if(Object.keys(cir).length&&!dadosOk(np))return $('pferr').textContent='Para salvar medidas, preencha também idade, peso e altura.';
+ // Grava os dados na dieta e, se peso, altura ou medidas mudaram, cria ou completa a medição de hoje.
+ const aplica=D=>{const ant=D.prof;D.prof={...ant,...np,s:$('pfsx').value,o:$('pfob').value,f:$('pfat').value};if(!dadosOk(np))return;
+  const i=D.medidas.findIndex(m=>m.d===today()),h=D.medidas[i],mud=ant.p!==np.p||ant.h!==np.h||JSON.stringify(ordena(cir))!==JSON.stringify(ordena(h?h.cir:{}));
+  if(!mud&&!(h&&(h.s!==D.prof.s||h.a!==np.a)))return;const r={prot:'7',dob:{},...h,d:today(),p:np.p,h:np.h,s:D.prof.s,a:np.a,cir};if(h)D.medidas[i]=r;else D.medidas.push(r)};
+ b.disabled=true;
+ try{if(edita){await API.dados(edita.id,d);Object.assign(edita,d);aplica(S);save();$('pov').hidden=true;menu();refreshAll(true);renderFicha();toast('Dados salvos')}
   else{const o=$('pfb').value,q=PACS.find(x=>x.id===o);let dr=o==='modelo'?modelo():branca();if(q){const c=clone(q.draft);dr={...dr,kcal:c.kcal,dist:c.dist,meals:c.meals,custom:c.custom||[],trocas:c.trocas}}
+   aplica(dr);
    const p=await API.novo({...d,draft:dr});PACS.unshift(p);$('pov').hidden=true;await abrePac(p.id);toast(prim(d.nome)+' cadastrado')}
  }catch(x){$('pferr').textContent='Não consegui salvar: '+x.message}b.disabled=false});
 function renderConta(){$('cn').value=NUTRI.nome;$('cc').value=NUTRI.crn;$('cw').value=NUTRI.contato||'';$('cn').disabled=$('cc').disabled=!DEMO;$('cnote').textContent=DEMO?'Na demonstração, tudo fica salvo só neste aparelho.':'Nome e CRN foram conferidos no cadastro. Para mudar, fale com o suporte.'}
