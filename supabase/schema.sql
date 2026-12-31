@@ -120,6 +120,7 @@ create table if not exists public.pacientes (
   convite text not null unique default public.novo_codigo(),
   convite_expira timestamptz not null default now() + interval '30 days',
   aceito_em timestamptz,
+  retorno date,
   criado_em timestamptz not null default now(),
   atualizado_em timestamptz not null default now()
 );
@@ -153,7 +154,7 @@ alter table public.dietas_enviadas enable row level security;
 -- Cada um altera só as colunas permitidas; aprovação, convite e envio passam pelas funções abaixo.
 revoke all on public.nutricionistas, public.pacientes, public.dietas_enviadas from anon, authenticated;
 grant select, insert (user_id, nome, crn, contato), update (contato, prefs) on public.nutricionistas to authenticated;
-grant select, delete, insert (nutri_id, nome, email, telefone, rascunho), update (nome, email, telefone, rascunho, atualizado_em) on public.pacientes to authenticated;
+grant select, delete, insert (nutri_id, nome, email, telefone, rascunho, retorno), update (nome, email, telefone, rascunho, retorno, atualizado_em) on public.pacientes to authenticated;
 grant select on public.dietas_enviadas to authenticated;
 
 drop policy if exists "nutri le proprio ou admin" on public.nutricionistas;
@@ -193,6 +194,9 @@ language plpgsql security definer set search_path = '' as $$
 declare v_id uuid;
 begin
   if not public.nutri_aprovado() then raise exception 'cadastro ainda não aprovado'; end if;
+  if exists (select 1 from public.pacientes where id = p_paciente and nutri_id = auth.uid() and rascunho ? 'rev') then
+    raise exception 'revise e aprove o rascunho antes de enviar';
+  end if;
   insert into public.dietas_enviadas (paciente_id, nutri_id, data, nutri_nome, nutri_crn)
     select p.id, p.nutri_id, p.rascunho, n.nome, n.crn
     from public.pacientes p join public.nutricionistas n on n.user_id = p.nutri_id
@@ -225,11 +229,78 @@ begin
   if not found then raise exception 'código não encontrado, já usado ou vencido. Peça outro ao seu nutricionista'; end if;
 end; $$;
 
+-- Refeições feitas e peso, marcados pelo paciente a cada dia
+create table if not exists public.registros (
+  paciente_id uuid not null references public.pacientes(id) on delete cascade,
+  dia date not null,
+  feitas int[] not null default '{}',
+  total int not null check (total between 1 and 12),
+  peso numeric check (peso between 20 and 400),
+  primary key (paciente_id, dia)
+);
+-- Fotos de evolução: os arquivos ficam na pasta privada "evolucao"
+create table if not exists public.fotos (
+  id uuid primary key default gen_random_uuid(),
+  paciente_id uuid not null references public.pacientes(id) on delete cascade,
+  dia date not null,
+  vista text not null check (vista in ('frente', 'lado', 'costas')),
+  path text not null unique,
+  criado_em timestamptz not null default now()
+);
+create index if not exists fotos_paciente on public.fotos (paciente_id);
+alter table public.registros enable row level security;
+alter table public.fotos enable row level security;
+revoke all on public.registros, public.fotos from anon, authenticated;
+grant select on public.registros to authenticated;
+grant select, delete, insert (paciente_id, dia, vista, path) on public.fotos to authenticated;
+
+create or replace function public.meu_paciente() returns uuid
+language sql stable security definer set search_path = '' as $$
+  select id from public.pacientes where user_id = auth.uid();
+$$;
+create or replace function public.paciente_do_nutri(p_paciente uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.pacientes where id = p_paciente and nutri_id = auth.uid()) and public.nutri_aprovado();
+$$;
+create or replace function public.foto_do_nutri(p_path text) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.fotos f where f.path = p_path and public.paciente_do_nutri(f.paciente_id));
+$$;
+
+drop policy if exists "le registros" on public.registros;
+create policy "le registros" on public.registros for select using (paciente_id = public.meu_paciente() or public.paciente_do_nutri(paciente_id));
+drop policy if exists "le fotos" on public.fotos;
+create policy "le fotos" on public.fotos for select using (paciente_id = public.meu_paciente() or public.paciente_do_nutri(paciente_id));
+drop policy if exists "paciente envia foto" on public.fotos;
+create policy "paciente envia foto" on public.fotos for insert with check (paciente_id = public.meu_paciente() and path like auth.uid()::text || '/%');
+drop policy if exists "paciente apaga foto" on public.fotos;
+create policy "paciente apaga foto" on public.fotos for delete using (paciente_id = public.meu_paciente());
+
+insert into storage.buckets (id, name, public) values ('evolucao', 'evolucao', false) on conflict (id) do nothing;
+drop policy if exists "paciente envia evolucao" on storage.objects;
+create policy "paciente envia evolucao" on storage.objects for insert with check (bucket_id = 'evolucao' and (storage.foldername(name))[1] = auth.uid()::text);
+drop policy if exists "le evolucao" on storage.objects;
+create policy "le evolucao" on storage.objects for select using (bucket_id = 'evolucao' and ((storage.foldername(name))[1] = auth.uid()::text or public.foto_do_nutri(name)));
+drop policy if exists "apaga evolucao" on storage.objects;
+create policy "apaga evolucao" on storage.objects for delete using (bucket_id = 'evolucao' and ((storage.foldername(name))[1] = auth.uid()::text or public.foto_do_nutri(name)));
+
+create or replace function public.registrar_dia(p_dia date, p_feitas int[], p_total int, p_peso numeric) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v uuid := public.meu_paciente();
+begin
+  if v is null then raise exception 'você não está ligado a um nutricionista'; end if;
+  if p_dia not between current_date - 2 and current_date + 1 then raise exception 'data inválida'; end if;
+  insert into public.registros as r (paciente_id, dia, feitas, total, peso) values (v, p_dia, coalesce(p_feitas, '{}'), p_total, p_peso)
+    on conflict (paciente_id, dia) do update set feitas = excluded.feitas, total = excluded.total, peso = coalesce(excluded.peso, r.peso);
+end; $$;
+
 create or replace function public.minha_dieta() returns jsonb
 language sql stable security definer set search_path = '' as $$
   select jsonb_build_object(
+    'id', p.id,
     'nome', p.nome,
-    'nutri', jsonb_build_object('nome', coalesce(d.nutri_nome, n.nome), 'crn', coalesce(d.nutri_crn, n.crn), 'contato', n.contato),
+    'registros', (select coalesce(jsonb_agg(jsonb_build_object('dia', r.dia, 'feitas', r.feitas, 'total', r.total, 'peso', r.peso)), '[]'::jsonb) from public.registros r where r.paciente_id = p.id and r.dia > current_date - 60),
+    'nutri', jsonb_build_object('nome', coalesce(d.nutri_nome, n.nome), 'crn', coalesce(d.nutri_crn, n.crn), 'contato', n.contato, 'marca', n.prefs->'marca'),
     'dieta', case when d.id is null then null else jsonb_build_object('id', d.id, 'em', d.enviada_em, 'vista', d.vista_em, 'data', d.data) end)
   from public.pacientes p
   join public.nutricionistas n on n.user_id = p.nutri_id
@@ -246,10 +317,13 @@ $$;
 
 create or replace function public.desvincular() returns void
 language sql security definer set search_path = '' as $$
+  delete from public.fotos where paciente_id = public.meu_paciente();
   update public.pacientes set user_id = null, aceito_em = null, convite = public.novo_codigo(), convite_expira = now() + interval '30 days'
   where user_id = auth.uid();
 $$;
 
+revoke execute on function public.registrar_dia(date, int[], int, numeric) from public, anon;
+grant execute on function public.registrar_dia(date, int[], int, numeric) to authenticated;
 revoke execute on function public.aprovar_nutri(uuid, boolean), public.enviar_dieta(uuid), public.novo_convite(uuid),
   public.aceitar_convite(text), public.minha_dieta(), public.marcar_vista(uuid), public.desvincular() from public, anon;
 grant execute on function public.aprovar_nutri(uuid, boolean), public.enviar_dieta(uuid), public.novo_convite(uuid),
