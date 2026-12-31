@@ -6,7 +6,7 @@ App de dieta: calcula os gramas de cada alimento pelas calorias do dia, com troc
 - `config.js`: endereço e chave pública do Supabase.
 - `supabase/schema.sql`: banco de dados e regras de segurança.
 
-Sem `config.js` preenchido, o app abre em **modo demonstração** (sem login, salva só no aparelho).
+Sem `config.js` preenchido, o app abre na **demonstração para nutricionistas** (pacientes fictícios, sem login, salva só no aparelho).
 
 ## Como colocar no ar (uma vez só)
 
@@ -29,9 +29,15 @@ Sem `config.js` preenchido, o app abre em **modo demonstração** (sem login, sa
 Pronto: abra o endereço, entre com Google e o app está no ar. Para instalar no celular, abra o endereço no navegador e use **Adicionar à tela inicial**.
 
 ## Quem acessa o quê
-- **Clientes**: entram com qualquer conta Google e veem só a própria dieta, medidas e as receitas.
-- **Administradores** (os e-mails da tabela `admins`): veem a aba **Admin**, com a lista de clientes; podem abrir a conta de um cliente e ajustar dieta e medidas, e publicar ou apagar receitas.
+- **Nutricionistas**: entram com Google, informam nome e CRN e esperam a aprovação de um administrador. Depois cadastram pacientes, montam a dieta e enviam. Acompanham a adesão, recebem alertas, usam a própria marca no PDF e podem partir de um rascunho automático, que precisa ser aprovado antes do envio. Cada um vê só os próprios pacientes.
+- **Pacientes**: entram com Google, digitam o código do convite e autorizam o uso dos dados. Veem só a última dieta enviada, nunca o rascunho. Marcam refeições e peso, têm lista de compras e guardam fotos numa pasta privada (`evolucao`), visível só para eles e o nutricionista.
+- **Quem usa sozinho**: entra com Google e monta a própria dieta, sem nutricionista.
+- **Administradores** (os e-mails da tabela `admins`): aprovam ou suspendem nutricionistas, ajudam quem usa sozinho e publicam receitas. Não veem os pacientes dos nutricionistas.
 - Para incluir outro administrador, rode no SQL Editor: `insert into admins (email, nome) values ('email@gmail.com', 'Nome');`
+
+## Ainda depende de contratar serviço
+- **Rascunho por IA**: funciona na demonstração do Claude. No app publicado, o botão usa regras simples até existir uma função no servidor com uma chave de IA (nunca coloque a chave em `config.js`).
+- **Gordura por fotos**: só existe como prévia na demonstração, com resultado de exemplo; não aparece no app com login.
 
 ## Cuidados
 - Medidas e dieta são dados de saúde (dados sensíveis pela LGPD). Antes de vender, publique uma política de privacidade e termos de uso, e peça o consentimento do cliente.
